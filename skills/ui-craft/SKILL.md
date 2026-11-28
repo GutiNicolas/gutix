@@ -12,7 +12,8 @@ args:
 
 stageshow owns composition: its five rules for real screens, the product floor and `references/craft.md`. Load it
 first. This skill adds two things it does not have: **patterns** with working code for the screens apps keep needing,
-and a **designer-details audit** that catches what makes an interface look generated.
+and a **designer-details audit** that catches what makes an interface look generated. If stageshow is not installed,
+say so once and go on with the patterns and the audit: they stand on their own.
 
 ## When to load it
 

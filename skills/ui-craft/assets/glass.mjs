@@ -35,6 +35,7 @@ export function rng(n) {
  * drawing from the same sequence: the layout depends on that order.
  */
 export function palette(key, group) {
+  if (key == null || key === '') throw new Error('glass: a seed (the item name) is required');
   const r = rng(seed(group || key));
   let h1 = r() * 360;
   const spread = 35 + r() * 50, dir = r() < 0.5 ? -1 : 1;

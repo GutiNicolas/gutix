@@ -209,18 +209,29 @@ footer teaches the search syntax, and the search field and the CLI take the same
 .btn.text:hover, .btn.text[aria-expanded="true"] { background: var(--hover); }   /* pressed while open */
 .pill { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 6px; font-size: 11px; }
 .chip { height: 24px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
-.popover { width: 300px; border-radius: 12px; background: var(--raised);
+.popover { margin: 0; inset: auto; border: 0; padding: 8px 12px; color: var(--ink);   /* reset [popover] */
+  box-sizing: border-box; width: 300px; border-radius: 12px; background: var(--raised);
   box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--line2); }
-.opt { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; }
+.popover fieldset { border: 0; margin: 0; padding: 4px 0; }
+.popover legend { padding: 0; font-size: 12px; color: var(--ink2); }
+.opt { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; min-height: 24px; }
 .opt .n { color: var(--ink2); }
 ```
 
 ```js
 const btn = document.getElementById('filter-btn');
-document.getElementById('filters').addEventListener('toggle', (e) => {
-  btn.setAttribute('aria-expanded', String(e.newState === 'open'));
+const pop = document.getElementById('filters');
+pop.addEventListener('beforetoggle', (e) => {       // place it under the trigger, right-aligned, before it shows
+  if (e.newState !== 'open') return;
+  const r = btn.getBoundingClientRect();
+  pop.style.top = `${r.bottom + 6}px`;
+  pop.style.left = `${Math.max(8, r.right - 300)}px`;   // 300 = the popover's width
 });
+pop.addEventListener('toggle', (e) => btn.setAttribute('aria-expanded', String(e.newState === 'open')));
 ```
+
+Where CSS anchor positioning is available, `position-anchor` and `position-area: bottom span-left` replace the
+script.
 
 **React:** keep the filter state as the parsed search tokens (`[{ key: 'owner', value: 'me' }]`), so the chips, the
 popover, the search field and the URL all read one source.
@@ -384,7 +395,7 @@ WebKit unless the box is clipped with `clip-path`, and `clip-path` clips the box
 element carries the shadow and the inner one is clipped:
 
 ```css
-.dlg-shell { width: 440px; padding: 0; border: 0; background: transparent; overflow: visible;
+.dlg-shell { width: 440px; padding: 0; border: 0; background: transparent; overflow: visible; color: var(--ink);
   border-radius: 16px; box-shadow: var(--shadow-dialog), 0 0 0 0.5px var(--line2); }   /* shadow: outer */
 .dlg { clip-path: inset(0 round 16px); background: var(--raised); }                     /* clip: inner */
 .dlg-shell::backdrop { background: color-mix(in srgb, var(--bg) 35%, transparent); backdrop-filter: blur(8px); }
@@ -476,8 +487,10 @@ export function slideToConfirm(track, onConfirm, { threshold = 0.9, tapSlop = 4 
   function onKey(e) {
     if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); confirm(); }
   }
+  function onClick(e) { if (e.detail === 0) confirm(); }   // activation without a pointer: screen readers, Space
 
   track.addEventListener('pointerdown', onDown);
+  knob.addEventListener('click', onClick);
   knob.addEventListener('pointermove', onMove);
   knob.addEventListener('pointerup', onUp);
   knob.addEventListener('pointercancel', onCancel);
@@ -485,6 +498,7 @@ export function slideToConfirm(track, onConfirm, { threshold = 0.9, tapSlop = 4 
   return () => {
     clearTimeout(hintTimer);
     track.removeEventListener('pointerdown', onDown);
+    knob.removeEventListener('click', onClick);
     knob.removeEventListener('pointermove', onMove);
     knob.removeEventListener('pointerup', onUp);
     knob.removeEventListener('pointercancel', onCancel);
@@ -565,8 +579,8 @@ filled.
 
 ```html
 <section class="empty">
-  <h1>Nothing in flight yet</h1>
-  <p class="lede">Work your agents are doing shows up here, with what waits on you at the top.</p>
+  <h1>No tasks yet</h1>
+  <p class="lede">Tasks show up here as they start, with what waits on you at the top.</p>
   <ol class="steps panel">
     <li class="row done"><span class="n">1</span><span class="title">Connect a repository</span><span class="action"></span></li>
     <li class="row"><span class="n">2</span><span class="title">Start your first task</span><button class="btn primary action">Start task</button></li>
@@ -612,7 +626,7 @@ then "Pick a date…". Snoozed items come back on their own; a "3 snoozed" text 
   <button role="menuitem">Open <kbd>↩</kbd></button>
   <button role="menuitem">Copy branch name <kbd>⌘C</kbd></button>
   <hr>
-  <button role="menuitem" aria-haspopup="menu" aria-expanded="false">Snooze <span class="sub">›</span></button>
+  <button role="menuitem" id="snooze-item" popovertarget="snooze-menu" aria-haspopup="menu">Snooze <span class="sub">›</span></button>
   <hr>
   <button role="menuitem" class="danger">Close workspace…</button>
 </div>
@@ -627,7 +641,8 @@ then "Pick a date…". Snoozed items come back on their own; a "3 snoozed" text 
 ```
 
 ```css
-.menu { width: 236px; padding: 5px; border: 0; border-radius: 10px; background: var(--raised);
+.menu { margin: 0; inset: auto; color: var(--ink);                                   /* reset [popover] */
+  box-sizing: border-box; width: 236px; padding: 5px; border: 0; border-radius: 10px; background: var(--raised);
   box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--line2); }
 .menu [role="menuitem"] { display: flex; justify-content: space-between; align-items: center; width: 100%;
   height: 24px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: var(--ink); text-align: left; }
@@ -636,6 +651,23 @@ then "Pick a date…". Snoozed items come back on their own; a "3 snoozed" text 
 .menu kbd, .menu .sub { font: inherit; color: var(--ink3); }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 8px; }
 .menu .danger { color: var(--red); }
+```
+
+```js
+const rowMenu = document.getElementById('row-menu'), snooze = document.getElementById('snooze-menu');
+const item = document.getElementById('snooze-item');
+function placeAt(menu, x, y) {                     // keep it inside the viewport: flip left or up near an edge
+  const w = 236, h = menu.scrollHeight || 200;
+  menu.style.left = `${x + w > innerWidth - 8 ? Math.max(8, x - w) : x}px`;
+  menu.style.top = `${y + h > innerHeight - 8 ? Math.max(8, innerHeight - 8 - h) : y}px`;
+}
+row.addEventListener('contextmenu', (e) =>   /* row: the row element; a "…" button does the same on click */ { e.preventDefault(); placeAt(rowMenu, e.clientX, e.clientY); rowMenu.showPopover(); });
+snooze.addEventListener('beforetoggle', (e) => {   // the submenu opens beside its item; popovertarget nests it,
+  if (e.newState !== 'open') return;               // so opening it keeps the parent menu open
+  const r = item.getBoundingClientRect();
+  placeAt(snooze, r.right + 2, r.top - 5);
+});
+snooze.addEventListener('toggle', (e) => item.setAttribute('aria-expanded', String(e.newState === 'open')));
 ```
 
 Keyboard: ↑↓ move, → opens the submenu and focuses its first item, ← and Esc close it, Enter activates, typing a

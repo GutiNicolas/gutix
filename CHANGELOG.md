@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.0
+
+- `ship` archives a worker's session right after it removes that worker's worktree, with the host's session-archive
+  tool: one call, no retry, and only a result that says so counts as archived. A kept worktree, a host without the
+  tool, or a refused or denied call leaves the session in the Report for you, as before. This replaces 0.18.0's rule
+  never to try; the retry loops and false reports behind that rule are what the limits are for. The app may ask you to
+  approve each call. Finished workers were piling up as chats to archive by hand.
+- With Flightdeck installed, `ship` also reads `fdeck closed --json` for sessions of the same roadmap that were closed
+  some other way, and archives only those whose folder is gone.
+- `status` still reads the status table and release lines: measured on one roadmap, that was shorter than
+  `fdeck show --json`.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.18.0
 
 - In Cursor a story is one chat, one branch, one PR. `gutix-ship dispatch` creates the story branch and one worktree

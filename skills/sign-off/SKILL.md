@@ -68,10 +68,10 @@ tests pass" proves the mapping, not the query against a real schema). Then what 
 ## 6. Record (gate only)
 - **Pass:** in the release line (inside its comment, if it is one),
   `last signed off: <reviewed head sha> (<date>, quiz <n>/<n>) · open: —` (every open area was answered right), and a
-  Log line. The sha is the head that was reviewed, not the commit that writes
+  line in the plan's `LOG.md`. The sha is the head that was reviewed, not the commit that writes
   the record. Commit the record alone (`sign-off: <sha>`) on the release branch: after it,
   `git diff --name-only <sha>..HEAD` must list only plan files. A later gate starts from `since=<sha>`.
-- **Fail:** nothing is signed off. Record only the open areas (`open: <areas>`) and a Log line
+- **Fail:** nothing is signed off. Record only the open areas (`open: <areas>`) and a `LOG.md` line
   (`sign-off <sha> failed, <k>/<n> right`), so the next sign-off starts from them.
 - Merging never waits on this: a failed gate, or none, is simply not recorded as signed off.
 - Never post on the PR without the user's yes: a comment publishes content.

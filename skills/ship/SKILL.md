@@ -24,11 +24,12 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
 - **Session title, first:** once the roadmap says which tasks this mode touches, rename this session (with the
   host's session-rename tool, on this session; skip if the host has none) to
   `<Mode> <slug> p<n>: <tasks>`. Sessions this mode starts get a title too: `T-<nn> <task title>`.
-- **Roadmap:** `docs/features/<slug>/ROADMAP.md` (or the repo's plan folder). Find the sections with `grep -n '^##'`,
-  then read by line range only Decisions, Contracts and the phase in flight, never the Handoff or merged phases.
-  Open a task file only for a task this mode touches.
-- **Log:** `LOG.md` beside the roadmap: append with `>>`, never read. A `## Log` in the roadmap moves there, unread, at
-  the next write.
+- **Roadmap:** `docs/features/<slug>/ROADMAP.md` (or the repo's plan folder). Map it with
+  `grep -nE '^(##|Plan:|Branch:)|\| *(todo|ready|in progress|integrated|changes asked|needs you|blocked)' ROADMAP.md | cut -c1-90`,
+  then read by line range only Decisions, Contracts and the phase in flight (the first with an open row), never the
+  Handoff or merged phases. Open a task file only for a task this mode touches.
+- **Log:** `LOG.md` beside the roadmap: append with `>>`, never read. A `## Log` still in the roadmap moves there at the
+  next write: `awk '/^## /{l=/^## Log/} {print >> (l ? "LOG.md" : "R.tmp")}' ROADMAP.md && mv R.tmp ROADMAP.md`.
 - **Writing the plan** depends on the roadmap's `Plan:` line. `local` (what feature-intake writes by default): the
   folder is git-excluded in the main checkout, so run this mode there, edit the files in place and commit nothing;
   worktrees don't contain it, so give paths to it as absolute paths. `committed`: each write below is one plan-only

@@ -2,14 +2,14 @@
 
 ## 0.22.0
 
-- `ship` modes find the roadmap's sections with `grep -n '^##'` and read only Decisions, Contracts and the phase in
-  flight, never the Handoff or merged phases; workers read only the Decisions and Contracts their task names. Roadmaps
-  had grown far past the ~150-line cap, and every mode read them whole.
+- `ship` modes map the roadmap with one `grep` (headings, `Plan:` line, open rows) and read only Decisions, Contracts
+  and the phase in flight, never the Handoff or merged phases; workers read only the Decisions and Contracts their
+  task names. Roadmaps had grown far past the ~150-line cap.
 - The Log moves out of the roadmap to `LOG.md` beside it: appended, never read. A roadmap that still has a `## Log` gets
   it moved at the next write. `release` moves a merged row's Note there; the rows stay, because boards count them.
 - `status` on a local plan uses Flightdeck (`fdeck show --all`, and one task's view for a row that waits) when its
   daemon is running, and the table otherwise. Without `--all` it drops open rows, and with no daemon its index goes
-  stale. It doesn't print phases or release lines, so `status` says which are missing. Boards are never the source for a row.
+  stale. It doesn't print phases or release lines, so `status` says which are missing.
 - After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.21.0

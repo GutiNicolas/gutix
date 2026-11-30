@@ -66,8 +66,10 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
    say so.
    - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's archive tool, once.
      No tool, refused or denied: list it for the user to archive, like a kept one. Say archived only if the result does.
-   - With `fdeck` on PATH, `fdeck closed --json` (exit 3: none) finds sessions closed by other means: treat those whose
-     `task` is in this roadmap the same way, by `desktopId`, only if their `cwd` no longer exists; list the rest.
+     Never archive the session running this step.
+   - With `fdeck` on PATH, `fdeck closed --json` (exit 3: none) finds sessions closed by other means. Archive one by
+     `desktopId` only if its `task` starts with this roadmap's ref, its `desktopId` is not null and its `cwd` is a path
+     that no longer exists. A null `cwd` or `desktopId`, or another roadmap: list it for the user, never archive it.
 2. Resolve shared conflicts once (migration numbers, lockfiles). A conflict beyond that, or red release CI: hand it to
    a Sonnet session with the conflict and the two task files; don't redesign here.
 3. Don't rerun the workers' checks; rerun only what you resolved yourself.
@@ -110,7 +112,8 @@ state.
 7. **Clean up**, in this same session:
    - Delete the merged branches, remote and local: the task branches and the release branch, each checked merged
      first. Remove the phase's leftover worktrees and their build output as in `integrate`, archiving their sessions
-     by its rule; say how much it freed. List the phase's sessions still open in the Report.
+     by `integrate` step 1's rule (never this one); say how much it freed. List the phase's sessions still open in the
+     Report.
    - Stop leftover servers this phase started (`lsof -nP -iTCP -sTCP:LISTEN | grep node`, check each is ours).
 
 ## handoff

@@ -55,8 +55,8 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
   back to `gutix:feature-intake`.
 
 ## dispatch
-1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it). Startable = `todo` with every dependency `integrated` or `merged`. None: say what
-   they wait on and end.
+1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it).
+   Startable = `todo` with every dependency `integrated` or `merged`. None: say what they wait on and end.
 2. No release branch for this phase yet: a roadmap with no `Plan:` line gets the question of
    [plan-to-local.md](../feature-intake/references/plan-to-local.md) (no answer: stop; local: move it first). Then cut
    the branch from main and push it.

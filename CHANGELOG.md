@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.19.0
+## 0.20.0
 
 - New skill `ui-craft`: eleven patterns for app screens, each with when to use it, the stageshow rule it serves,
   framework-free code, a React note and the mistake that gives it away (needs-you focal list, aligned action columns,
@@ -12,6 +12,21 @@
   for effect cleanup.
 - The destructive dialog puts its shadow on an outer element and `clip-path` on the inner one: on one element the clip
   removes the shadow.
+
+## 0.19.0
+
+- `ship` archives a worker's session right after it removes that worker's worktree, with the host's session-archive
+  tool: one call, no retry, and only a result that says so counts as archived. A kept worktree, a host without the
+  tool, or a refused or denied call leaves the session in the Report for you, as before. This replaces 0.18.0's rule
+  never to try; the retry loops and false reports behind that rule are what the limits are for. The app may ask you to
+  approve each call. Finished workers were piling up as chats to archive by hand.
+- With Flightdeck installed, `ship` also reads `fdeck closed --json` for sessions of the same roadmap that were closed
+  some other way, and archives only those whose folder is gone.
+- `status` still reads the status table and release lines: measured on one roadmap, that was shorter than
+  `fdeck show --json`.
+- README: a short optional section on Flightdeck. `validate.mjs` lets its project link and npm package through the
+  private-names check: those two exact strings, in the root README only.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.18.0
 

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate } from '../validate.mjs';
+import { validate, sha256 } from '../validate.mjs';
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'validate.mjs');
 
@@ -43,6 +43,21 @@ test('a private name in the README fails; blank lines in the list match nothing'
 	const files = { 'README.md': '| `alpha` | for Acme |\n' };
 	assert.equal(run(files, ['acme']).problems.length, 1);
 	assert.deepEqual(run(files, []).problems, []);
+});
+
+test('a private name passes only as an allowed exact string, and only in the root README', () => {
+	const allowed = 'npm i -g @acme/flightdeck && x\n[F](https://github.com/Acme/flightdeck) is\n';
+	const readmeAllowed = ['@acme/flightdeck', 'https://github.com/acme/flightdeck'].map(sha256);
+	const check = (file, text) =>
+		validate(plugin({ [file]: `| \`alpha\` | a |\n${text}` }), { privateNames: ['acme'], readmeAllowed }).problems.length;
+	assert.equal(check('README.md', allowed), 0);
+	for (const other of ['by Acme', '@acme/other', '@acme/flightdeck-internal', 'https://github.com/acme/flightdeck/issues', '@acme/flightdeck by acme']) {
+		assert.equal(check('README.md', `${other}\n`), 1, other);
+	}
+	for (const file of ['CHANGELOG.md', 'docs/README.md']) assert.equal(check(file, allowed), 2, file);
+	// Removing the allowed string must not join the text around it into a private name.
+	const joined = validate(plugin({ 'README.md': '| `alpha` | a |\nac@acme/flightdeck:me\n' }), { privateNames: ['ac:me'], readmeAllowed });
+	assert.equal(joined.problems.length, 0);
 });
 
 test('CLI: denylist match exits non-zero, missing list skips and exits zero', () => {

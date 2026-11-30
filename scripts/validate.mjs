@@ -4,6 +4,7 @@
 // Exits 1 and prints every problem. Env: GUTIX_PRIVATE_NAMES = path to the private-names list
 // (default $HOME/.config/gutix/private-names.txt). The list lives outside the repo on purpose and is
 // never printed: a match is reported as file:line only.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -72,6 +73,16 @@ function readText(file) {
 	return buffer.includes(0) ? null : buffer.toString('utf8');
 }
 
+// The only strings the private-names check lets through, and only in the root README: one project's link and its npm
+// package. Stored as SHA-256 so this file doesn't spell a listed name. The bare name, or any other form, still fails.
+const README_ALLOWED = [
+	'31fb8b796d0e4138014b20e67e4365b6748e220f22da0c4ad143e2a17c221a14',
+	'87ddd1364b41ce995243c463466ac2c876f27d3f4a607d17fc1a140f4dce93fa',
+];
+const README_ALLOWED_SHAPE = /(?:https:\/\/github\.com\/|@)[a-z0-9-]+\/flightdeck(?![\w./-])/g;
+
+export const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
 export function privateNamesPath(env = process.env) {
 	return env.GUTIX_PRIVATE_NAMES || path.join(env.HOME || os.homedir(), '.config/gutix/private-names.txt');
 }
@@ -86,7 +97,7 @@ function countOccurrences(text, needle) {
 }
 
 /** Returns { problems, notices, claudeToolNames } */
-export function validate(root, { privateNames = undefined } = {}) {
+export function validate(root, { privateNames = undefined, readmeAllowed = README_ALLOWED } = {}) {
 	const problems = [];
 	const notices = [];
 	const rel = (f) => path.relative(root, f);
@@ -163,7 +174,9 @@ export function validate(root, { privateNames = undefined } = {}) {
 		for (const file of repoFiles(root)) {
 			const text = readText(file);
 			if (text === null) continue;
-			text.toLowerCase().split('\n').forEach((line, i) => {
+			let checked = text.toLowerCase();
+			if (rel(file) === 'README.md') checked = checked.replace(README_ALLOWED_SHAPE, (m) => (readmeAllowed.includes(sha256(m)) ? '' : m));
+			checked.split('\n').forEach((line, i) => {
 				if (names.some((n) => line.includes(n))) problems.push(`${rel(file)}:${i + 1}: matches the private-names list`);
 			});
 		}

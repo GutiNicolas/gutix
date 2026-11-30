@@ -11,7 +11,8 @@
   some other way, and archives only those whose folder is gone.
 - `status` still reads the status table and release lines: measured on one roadmap, that was shorter than
   `fdeck show --json`.
-- README: a short optional section on Flightdeck.
+- README: a short optional section on Flightdeck. `validate.mjs` lets its project link and npm package through the
+  private-names check: those two exact strings, in the root README only.
 - After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.18.0

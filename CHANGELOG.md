@@ -11,6 +11,7 @@
   some other way, and archives only those whose folder is gone.
 - `status` still reads the status table and release lines: measured on one roadmap, that was shorter than
   `fdeck show --json`.
+- README: a short optional section on Flightdeck.
 - After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.18.0

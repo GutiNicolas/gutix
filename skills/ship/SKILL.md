@@ -64,8 +64,8 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
    release branch, one commit per task: `T-<nn>: <title>`, then remove that worker's worktree if clean (`git worktree
    remove`), else delete its git-ignored build output (`target`, `node_modules`, `dist`). Red or pending: leave it and
    say so.
-   - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's session-archive tool, once.
-     No tool, refused or denied: list it for the user to archive, as with a kept one. Say archived only if the result does.
+   - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's archive tool, once.
+     No tool, refused or denied: list it for the user to archive, like a kept one. Say archived only if the result does.
    - With `fdeck` on PATH, `fdeck closed --json` (exit 3: none) finds sessions closed by other means: treat those whose
      `task` is in this roadmap the same way, by `desktopId`, only if their `cwd` no longer exists; list the rest.
 2. Resolve shared conflicts once (migration numbers, lockfiles). A conflict beyond that, or red release CI: hand it to
@@ -129,5 +129,5 @@ the user and why, and the next mode to run. `gh pr checks` on the release PR onl
 
 ## Report
 Start with a table `T-<nn> | state | PR | waits on`. Then what changed in the files (commit sha for a committed
-plan), sessions started, sessions archived, sessions left for the user to archive, branches deleted. End with the next prompt to paste
-(after integrate, its `Dispatch T-<nn>?` line).
+plan), sessions started, sessions archived, sessions left for the user to archive, branches deleted. End with the next
+prompt to paste (after integrate, its `Dispatch T-<nn>?` line).

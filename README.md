@@ -123,6 +123,21 @@ worker brief). Why sign-off exists and the bar it holds: [PRINCIPLES.md](docs/PR
 Decision records: `docs/decisions/` in the repo for one product, in the infra repo (named in the global
 `CLAUDE.md`) for decisions across products.
 
+## Flightdeck (optional)
+
+[Flightdeck](https://github.com/nesolva/flightdeck) is a separate local board for gutix roadmaps and your Claude Code
+and Cursor sessions. It answers what is waiting on you, what is stuck or forgotten, and what is left to clean up, in a
+local app or with the `fdeck` command, which agents can ask too. It needs Node 24 or newer, git and macOS, which is
+more than gutix asks for.
+
+```bash
+npm i -g @nesolva/flightdeck && fdeck install && fdeck daemon install
+```
+
+`fdeck install` adds session hooks to your Claude Code and Cursor settings (`fdeck install --dry-run` shows the
+changes first), and `fdeck daemon install` adds a macOS LaunchAgent that keeps the board current. gutix works without
+it. With `fdeck` installed, `gutix:ship` also asks it for closed sessions that still need archiving.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

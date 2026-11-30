@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.20.0
+
+- New skill `ui-craft`: eleven patterns for app screens, each with when to use it, the stageshow rule it serves,
+  framework-free code, a React note and the mistake that gives it away (needs-you focal list, aligned action columns,
+  quiet rows, progress segments, filters with one vocabulary, destructive dialog with slide to confirm, settings
+  panes, the empty state that teaches the next step, context menu with snooze), plus a pass/fail designer-details
+  audit. Screens built with stageshow alone still looked generated: the composition rules held, the details did not.
+- Seeded frosted glass and procedural motion ship as standalone modules (`assets/glass.mjs`, `assets/motion.mjs`) and
+  are an opt-in signature, never a default: each product keeps its own look. `watch()` and `start()` return `stop()`
+  for effect cleanup.
+- The destructive dialog puts its shadow on an outer element and `clip-path` on the inner one: on one element the clip
+  removes the shadow.
+
 ## 0.19.0
 
 - `ship` archives a worker's session right after it removes that worker's worktree, with the host's session-archive

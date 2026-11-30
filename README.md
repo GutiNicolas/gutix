@@ -22,6 +22,7 @@ person's daily work, and shared as they are.
 | `gutix:design-doc` | Writes a design doc from decisions already taken: an HTML for people (browser, PDF) with inline SVG diagrams and a generated `<name>.llm.md` twin that agents read at about a third of the tokens. Writer and diagram subagents (the diagram author starts from one of eight templates and a theme-driven SVG kit, `draw.mjs`), a contradictions review against the code, a checker (`check-doc.mjs`), and routing (first-line pointer, `AGENTS.md` line, `extract-llm.mjs --check`). |
 | `gutix:deck` | Builds a self-contained HTML slide deck that explains a technical flow or change, researched fresh from the repo (code over config over ticket, every number tagged read, inferred or measured), in the org's theme, and exports it to PDF with the shared renderer. |
 | `gutix:ui-evidence` | Proves a UI change with screenshots: tours the screens on mobile and desktop before and after, measures the primary CTA, and composes BEFORE \| AFTER images to attach to a ticket or PR. |
+| `gutix:ui-craft` | Patterns and an audit for app screens on top of stageshow's composition rules: needs-you focal lists, aligned action columns, quiet rows, progress segments, filters, destructive dialogs with slide to confirm, settings panes, teaching empty states and context menus, with working code; an opt-in seeded glass and motion signature (`assets/glass.mjs`, `motion.mjs`); and a designer-details checklist that catches what makes an interface look generated. Each product keeps its own look. |
 | `gutix:e2e-add-check` | Adds a check to a user-facing flow in the org's e2e suite starting from what exists: reads the suite's catalog, picks the fixture, helper and tag, extends the spec of that flow (a new spec only for a new flow), keeps data to the test's own people, and runs only the affected tag through the runner. |
 
 ## Install
@@ -114,7 +115,7 @@ before a break or a fresh session.
 A teammate's PR → peer-review → your confirmation → one review.
 
 Supporting skills: `verify` before calling anything done, `learn` when a mistake repeats, `design-doc` when a decided
-design needs writing up.
+design needs writing up, `ui-craft` after stageshow whenever a screen is built or reviewed.
 
 Per-repo files the skills maintain: `.claude/verify.md` (how to build and test), `.claude/review.md` (invariants,
 accepted risks and human-read paths). Feature plans start from `skills/feature-intake/templates/` (roadmap, task,

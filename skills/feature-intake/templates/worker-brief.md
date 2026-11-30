@@ -3,7 +3,8 @@ Implement `<absolute path of the plan folder>/tasks/T-<nn>.md` in <repo>, starti
 - A local plan is not in your worktree: read and fill the task file at that absolute path, commit no plan file, and
   copy the whole Result into the PR body too (the plan folder is deleted when the feature ships; the PR stays).
 
-- Read that task file and the roadmap's Decisions and Contracts; they are the whole spec. Don't re-plan.
+- Read that task file and only the roadmap Decisions and Contracts it names (it names none: both sections, by line
+  range). They are the whole spec. Don't re-plan.
 - Run every acceptance criterion yourself, never the whole e2e or CI suite (they run once at release), and fill the
   task's "Result" section. Don't edit the roadmap: parallel task PRs conflict on it; the dispatch and integrate
   sessions keep its rows, and your open PR is the task's status.

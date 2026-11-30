@@ -25,8 +25,9 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
   host's session-rename tool, on this session; skip if the host has none) to
   `<Mode> <slug> p<n>: <tasks>`, e.g. `Dispatch gutix-unify-skills p2: T-05`. A session typed in by hand otherwise
   keeps the host's title from the command line. Sessions this mode starts get a title too: `T-<nn> <task title>`.
-- **Roadmap:** `docs/features/<slug>/ROADMAP.md` (or the repo's plan folder). Read Decisions, Contracts, the phase's
-  release line and status table; open a task file only for a task this mode touches.
+- **Roadmap:** `docs/features/<slug>/ROADMAP.md` (or the repo's plan folder). Find the sections with `grep -n '^##'`,
+  then read by line range only Decisions, Contracts and the phase in flight, never the Log, Handoff or merged phases.
+  Open a task file only for a task this mode touches.
 - **Writing the plan** depends on the roadmap's `Plan:` line. `local` (what feature-intake writes by default): the
   folder is git-excluded in the main checkout, so run this mode there, edit the files in place and commit nothing;
   worktrees don't contain it, so give paths to it as absolute paths. `committed`: each write below is one plan-only

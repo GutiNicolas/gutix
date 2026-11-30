@@ -55,6 +55,9 @@ test('a private name passes only as an allowed exact string, and only in the roo
 		assert.equal(check('README.md', `${other}\n`), 1, other);
 	}
 	for (const file of ['CHANGELOG.md', 'docs/README.md']) assert.equal(check(file, allowed), 2, file);
+	// Removing the allowed string must not join the text around it into a private name.
+	const joined = validate(plugin({ 'README.md': '| `alpha` | a |\nac@acme/flightdeck:me\n' }), { privateNames: ['ac:me'], readmeAllowed });
+	assert.equal(joined.problems.length, 0);
 });
 
 test('CLI: denylist match exits non-zero, missing list skips and exits zero', () => {

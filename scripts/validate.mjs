@@ -175,7 +175,7 @@ export function validate(root, { privateNames = undefined, readmeAllowed = READM
 			const text = readText(file);
 			if (text === null) continue;
 			let checked = text.toLowerCase();
-			if (rel(file) === 'README.md') checked = checked.replace(README_ALLOWED_SHAPE, (m) => (readmeAllowed.includes(sha256(m)) ? '' : m));
+			if (rel(file) === 'README.md') checked = checked.replace(README_ALLOWED_SHAPE, (m) => (readmeAllowed.includes(sha256(m)) ? ' ' : m));
 			checked.split('\n').forEach((line, i) => {
 				if (names.some((n) => line.includes(n))) problems.push(`${rel(file)}:${i + 1}: matches the private-names list`);
 			});

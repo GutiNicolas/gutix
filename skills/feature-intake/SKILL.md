@@ -65,13 +65,18 @@ that repo's main checkout.
 - **The plan is a working file, not history.** By default it stays **local**: add the folder to `.git/info/exclude`
   (never to `.gitignore`, which is a team file) and write `Plan: local · <absolute path of the folder>` at the top of
   the roadmap. What must outlive it is distilled into the repo's docs when the last phase ships (`gutix:ship
-  release`), then the folder is deleted. Choose `Plan: committed` only when someone outside this machine needs it
-  (teammates, cloud sessions, another computer); ask when unsure. A public repo is always `local`: plans name
+  release`), then the folder is deleted. Write `Plan: committed · <why>` only when someone outside this machine needs
+  it (teammates, cloud sessions, another computer); ask when unsure. A public repo is always `local`: plans name
   internals.
+- **Re-planning a roadmap with no `Plan:` line:** say so and, with no phase in flight, ask once: local or committed
+  ([plan-to-local.md](references/plan-to-local.md)). Local: move it before editing the plan.
+- **Nothing executable lives in the plan folder**, local or committed: it is deleted when the feature ships. Fixtures,
+  captures or data a test reads go in the repo's test folders from the start, and the task file names that path.
 - One phase if it fits in one reviewable change per repo. Otherwise phases, each one shippable on its own, ordered
   so nothing deployed depends on a later phase.
 - `ROADMAP.md`: goal, hypothesis and definition of done (the user's words), decisions (with the reason), contracts
-  (API/event shapes, security rules from step 2), the phases with a release line and a status table, open questions.
+  (API/event shapes, security rules from step 2), the phases with a release line (its branch filled in) and a status
+  table, open questions. Every row starts as `todo`; what it waits for goes in "Depends on", never in the status.
 - One `tasks/T-<nn>.md` per unit: repo, base branch, scope, contract, and **executable acceptance criteria** (each
   with the command that proves it; for a user-facing flow, its own e2e spec only: the whole e2e and CI run at
   release, never in a task). Specific enough that a Sonnet worker builds it without this conversation. Each gets a

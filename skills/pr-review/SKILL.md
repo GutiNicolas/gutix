@@ -21,9 +21,9 @@ few false positives. Style, naming and formatting are out of scope: linters own 
   (or `git rev-parse HEAD`). A record is a `Reviewed: <sha> (<date>, <n> findings)` line in the PR body, the
   roadmap release line's `last reviewed: <sha>` (an HTML comment starting `Release PR`, plain text in older
   roadmaps), or the same `Reviewed:` line in a task file's Result.
-  - **Head = reviewed sha**, or `git diff --name-only <sha>..HEAD` lists only plan files (roadmap, task files: writing
-    the record moves the head): don't review. Say it is already reviewed (`<sha>`, date, findings, report path if
-    `.review/<sha>/` exists) and stop.
+  - **Head = reviewed sha**, or `git diff --name-only <sha>..HEAD` lists only plan files (roadmap, LOG.md, task files:
+    writing the record moves the head): don't review. Say it is already reviewed (`<sha>`, date, findings, report
+    path if `.review/<sha>/` exists) and stop.
   - **Head moved** and `git merge-base --is-ancestor <sha> HEAD`: review only `<sha>..HEAD`, with the previous
     findings and their outcome in the prompts. Not an ancestor (rebase, force-push): a full review, and say why.
   - **Release PR:** a `T-<nn>: …` commit whose task file records a review of its task PR is covered when that sha is

@@ -89,7 +89,7 @@ that repo's main checkout.
   from the same main all pick the same "next free" number.
 - Iterate on the files: when the user edits or comments, read the change and answer it; don't restate the plan.
 - Task files name the phase's release branch, `release/<slug>-p<n>`, as their base branch (see `gutix:ship`).
-- When the user approves, record it in the roadmap's Log and **end this session**. Don't build from here. A `local`
+- When the user approves, record it in the plan's `LOG.md` and **end this session**. Don't build from here. A `local`
   plan needs nothing else: later sessions run in this checkout and workers get the task file by absolute path. A
   `committed` plan goes onto main first (a docs-only PR the user merges): new sessions start from the base branch,
   so a plan only on a side branch is invisible to them.

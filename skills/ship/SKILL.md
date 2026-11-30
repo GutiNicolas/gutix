@@ -23,10 +23,13 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
 ## Common
 - **Session title, first:** once the roadmap says which tasks this mode touches, rename this session (with the
   host's session-rename tool, on this session; skip if the host has none) to
-  `<Mode> <slug> p<n>: <tasks>`, e.g. `Dispatch gutix-unify-skills p2: T-05`. A session typed in by hand otherwise
-  keeps the host's title from the command line. Sessions this mode starts get a title too: `T-<nn> <task title>`.
-- **Roadmap:** `docs/features/<slug>/ROADMAP.md` (or the repo's plan folder). Read Decisions, Contracts, the phase's
-  release line and status table; open a task file only for a task this mode touches.
+  `<Mode> <slug> p<n>: <tasks>`. Sessions this mode starts get a title too: `T-<nn> <task title>`.
+- **Roadmap:** `docs/features/<slug>/ROADMAP.md` (or the repo's plan folder). Map it with
+  `grep -nE '^(##|Plan:|Branch:)|\| *(todo|ready|in progress|integrated|changes asked|needs you|blocked)' ROADMAP.md | cut -c1-90`,
+  then read by line range only Decisions, Contracts and the phase in flight (the first with an open row), never the
+  Handoff or merged phases. Open a task file only for a task this mode touches.
+- **Log:** `LOG.md` beside the roadmap: append with `>>`, never read. A `## Log` still in the roadmap moves there at the
+  next write: `awk '/^## /{l=/^## Log/} {print >> (l ? "LOG.md" : "R.tmp")}' ROADMAP.md && mv R.tmp ROADMAP.md`.
 - **Writing the plan** depends on the roadmap's `Plan:` line. `local` (what feature-intake writes by default): the
   folder is git-excluded in the main checkout, so run this mode there, edit the files in place and commit nothing;
   worktrees don't contain it, so give paths to it as absolute paths. `committed`: each write below is one plan-only
@@ -67,7 +70,7 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
    `V<n>` in the task file: assign it first if missing. Never swap a worker session for a subagent. The host starts
    sessions only from a turn the user typed; when it refuses anyway: over its cap, start 5 and list the rest; "Trust
    repository", ask once for every target repo; a missing local branch, `git fetch` it first.
-5. End. Don't wait for the workers.
+5. End.
 
 ## integrate
 1. For each open task PR against the release branch, read `gh pr checks`. Green `verify` → squash-merge it into the
@@ -83,8 +86,8 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
 2. Resolve shared conflicts once (migration numbers, lockfiles). A conflict beyond that, or red release CI: hand it to
    a Sonnet session with the conflict and the two task files; don't redesign here.
 3. Don't rerun the workers' checks; rerun only what you resolved yourself.
-4. Open or update the release PR to main: its CI is the one combined check (green task PRs don't cover what they
-   break together). Read it, don't also run it locally. Put its link in the release line.
+4. Open or update the release PR to main: its CI is the one combined check. Read it, don't also run it locally. Put
+   its link in the release line.
 5. Set the rows to `integrated` (`blocked` when the task's Result says so, `needs you` while its `Gate:` is open);
    committed plan: one commit on the release branch. End with one line: `Dispatch T-<nn>?` (or `Release?`) and why
    it stops here (a new session needs a turn the user typed). If the user's command already said to go on, run
@@ -120,14 +123,14 @@ state.
 5. Clean = no "fix before merge" finding open and CI, e2e included, green. Then merge to main with a **merge commit**
    (keeps the per-task commits). `gutix:sign-off` (brief) is offered for the user to read, never required; it reads
    the plan, so it comes before the plan is removed.
-6. Set the rows to `merged`, the release line and a Log line. Committed plan: one roadmap-only commit on main (a
-   roadmap-only PR if main is protected); on the last phase that commit `git rm`s the plan folder instead. Local
-   plan, last phase: ask the user, then delete the folder and its `.git/info/exclude` line (it is not in git: this is
-   final). Either way, repeat step 1's grep on main first: something that reads the folder stops the deletion.
+6. Set the rows to `merged` with their Note moved to the Log, the release line and a Log line. Committed plan: one
+   plan-only commit on main (a plan-only PR if main is protected); on the last phase that commit `git rm`s the folder
+   instead. Local plan, last phase: ask the user, then delete the folder and its `.git/info/exclude` line (it is not
+   in git: this is final). Either way, repeat step 1's grep on main first: a reader of the folder stops the deletion.
 7. **Clean up**, in this same session:
    - Delete the merged branches, remote and local: the task branches and the release branch, each checked merged
      first. Remove the phase's leftover worktrees and their build output as in `integrate`, archiving their sessions
-     by `integrate` step 1's rule (never this one); say how much it freed. List the phase's sessions still open in the
+     by `integrate` step 1's rule; say how much it freed. List the phase's sessions still open in the
      Report.
    - Stop leftover servers this phase started (`lsof -nP -iTCP -sTCP:LISTEN | grep node`, check each is ours).
 
@@ -142,8 +145,10 @@ else main). Show the user the prompts; for a local plan, each prompt names the c
 session passes the context budget.
 
 ## status
-Read the status table and release lines, nothing else (no diffs). Per phase: merged, in flight, blocked or waiting on
-the user and why, and the next mode to run. `gh pr checks` on the release PR only if the user asks about CI.
+Local plan with `fdeck daemon status` exiting 0: `fdeck show <plan folder> --all` (never `--json`; without `--all` it
+drops open rows), and `fdeck show <plan folder>:T-<nn>` for the phase, PR and why of each row that waits. Otherwise, or
+if it fails: the status table and release lines. Nothing else (no diffs). Say merged, in flight, waiting and why, the
+next mode, and what fdeck didn't print. `gh pr checks` on the release PR only if the user asks about CI.
 
 ## Report
 Start with a table `T-<nn> | state | PR | waits on`. Then what changed in the files (commit sha for a committed

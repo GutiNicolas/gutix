@@ -19,7 +19,8 @@ few false positives. Style, naming and formatting are out of scope: linters own 
 ## 1. Already reviewed? Then read the context
 - **Look for a review record first**, before reading any diff. The head: `gh pr view <pr> --json headRefOid,body`
   (or `git rev-parse HEAD`). A record is a `Reviewed: <sha> (<date>, <n> findings)` line in the PR body, the
-  roadmap release line's `last reviewed: <sha>`, or the same `Reviewed:` line in a task file's Result.
+  roadmap release line's `last reviewed: <sha>` (an HTML comment starting `Release PR`, plain text in older
+  roadmaps), or the same `Reviewed:` line in a task file's Result.
   - **Head = reviewed sha**, or `git diff --name-only <sha>..HEAD` lists only plan files (roadmap, task files: writing
     the record moves the head): don't review. Say it is already reviewed (`<sha>`, date, findings, report path if
     `.review/<sha>/` exists) and stop.
@@ -137,7 +138,8 @@ in the code, e.g. infrastructure).
   Each finding: the real risk, who could exploit it or when it breaks, and the proposed fix.
 - **Record the review** so no later run repeats it: `Reviewed: <head sha> (<date>, <n> findings)`. In the PR body
   only with the user's yes (`gh pr edit`: it publishes content); otherwise in the roadmap release line
-  (`last reviewed: …`) for a release PR, or in the task file's Result for a task PR, committed alone
+  (`last reviewed: …`, inside its comment if it is one) for a release PR, or in the task file's Result for a task
+  PR, committed alone
   (`review: <sha>`) when the plan is committed. Neither exists: say in the report that the next run can't skip it.
 - End with one question: which ones to fix. Fix nothing before the user answers. Under `gutix:ship release`, "fix
   before merge" findings are already approved: ask only about the rest.

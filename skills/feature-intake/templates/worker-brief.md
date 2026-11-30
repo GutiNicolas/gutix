@@ -7,6 +7,8 @@ Implement `<absolute path of the plan folder>/tasks/T-<nn>.md` in <repo>, starti
 - Run every acceptance criterion yourself, never the whole e2e or CI suite (they run once at release), and fill the
   task's "Result" section. Don't edit the roadmap: parallel task PRs conflict on it; the dispatch and integrate
   sessions keep its rows, and your open PR is the task's status.
+- What a test reads (fixtures, captures, data) goes in the repo's test folders, never in the plan folder, which is
+  deleted when the feature ships.
 - Fill every Result heading; write "none" only when it is true. A default you picked, a cut, or a requirement you
   reinterpreted because two clashed is a decision: list it. "Where to look" names what a human must read, not
   everything you changed.

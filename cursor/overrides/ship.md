@@ -19,6 +19,8 @@ here.
   `<repo>-worktrees/<story>`.
 - **Rows:** `integrated` means committed on the story branch with its criteria green; there is no `merged` row (the
   PR is the story's status).
+- **No `Plan:` line:** Common's question and row corrections apply here too, before the story branch is created; a
+  phase is in flight while that branch is not merged.
 
 ### dispatch: runs the story to its PR, in this chat
 Replaces dispatch, integrate and release above.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.21.0
+
+- Plans with no `Plan:` line (older than 0.17.0) get a way out of committed: feature-intake when re-planning, and
+  `ship dispatch` before it opens a phase, ask the user once, local or `Plan: committed · <why>`. Never with a phase
+  in flight, where they still work as committed. The move to local is one recipe, `plan-to-local.md`.
+- Nothing executable lives in the plan folder, since the last release deletes it and would break the tests that read
+  it: a rule in feature-intake and the worker brief, and `release` greps for readers before deleting and stops.
+- Row statuses say what they mean: `todo` even while it waits for another task, `blocked` only when the work stopped
+  and someone has to act, and no `ready`. Dispatch corrects the rows that say otherwise; a plan with `ready` rows had
+  tasks it never took.
+- The release line is an HTML comment, which boards such as Flightdeck read, with the branch filled in from the start.
+  `ship`, `sign-off` and `pr-review` find both formats; existing roadmaps are not rewritten.
+- `release` distills a convention of one area into that area's steering file, where the repo has them.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.20.0
 
 - New skill `ui-craft`: eleven patterns for app screens, each with when to use it, the stageshow rule it serves,

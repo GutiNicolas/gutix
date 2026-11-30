@@ -26,7 +26,8 @@ Write the page, the quiz and the grading in the user's language, the one they wr
 - **Roadmap:** the `docs/features/*/ROADMAP.md` (or the repo's plan folder; a local plan is git-excluded, so look in
   the main checkout, not the branch) whose phase line or release line names the target's head branch or PR. The
   default branch itself has no roadmap. Read its Hypothesis, Definition of done and
-  release line (`last reviewed`, `last signed off`, `open`).
+  release line (an HTML comment starting `Release PR`, plain text in older roadmaps): `last reviewed`,
+  `last signed off`, `open`.
 - **Human-read paths:** `## Human-read paths` in `.claude/review.md`; when missing, the default: auth/sessions/
   permissions, tenant scoping, crypto/keys/erasure, migrations and data scripts, transaction boundaries and locking,
   public API/event contracts, payments, infra and security config.
@@ -65,8 +66,9 @@ tests pass" proves the mapping, not the query against a real schema). Then what 
 - Pass = every question of this round right. An open area closes only when a later question on it is answered right.
 
 ## 6. Record (gate only)
-- **Pass:** in the release line, `last signed off: <reviewed head sha> (<date>, quiz <n>/<n>) · open: —` (every
-  open area was answered right), and a Log line. The sha is the head that was reviewed, not the commit that writes
+- **Pass:** in the release line (inside its comment, if it is one),
+  `last signed off: <reviewed head sha> (<date>, quiz <n>/<n>) · open: —` (every open area was answered right), and a
+  Log line. The sha is the head that was reviewed, not the commit that writes
   the record. Commit the record alone (`sign-off: <sha>`) on the release branch: after it,
   `git diff --name-only <sha>..HEAD` must list only the roadmap. A later gate starts from `since=<sha>`.
 - **Fail:** nothing is signed off. Record only the open areas (`open: <areas>`) and a Log line

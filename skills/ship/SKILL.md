@@ -29,14 +29,21 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
   release line and status table; open a task file only for a task this mode touches.
 - **Writing the plan** depends on the roadmap's `Plan:` line. `local` (what feature-intake writes by default): the
   folder is git-excluded in the main checkout, so run this mode there, edit the files in place and commit nothing;
-  worktrees don't contain it, so give paths to it as absolute paths. `committed` (also a roadmap with no `Plan:`
-  line, the old behaviour): each write below is one plan-only commit, on the branch named there.
+  worktrees don't contain it, so give paths to it as absolute paths. `committed`: each write below is one plan-only
+  commit, on the branch named there. No `Plan:` line: works as committed while a phase is in flight; before the next
+  one opens, the user chooses, as in [plan-to-local.md](../feature-intake/references/plan-to-local.md).
+- **Release line:** one per phase, an HTML comment `<!-- Release PR: … -->` (plain text in older roadmaps). Find it by
+  `Release PR`, edit it in the format it has, keep every field, and never write `--` inside the comment.
 - **Release branch:** each phase builds on `release/<slug>-p<n>`, cut from main by the phase's first dispatch. Task
   PRs target it, never main. One review per release, not per task.
 - **Rows:** `todo | in progress | integrated | changes asked | needs you | blocked | merged`. Only this skill edits
   them; workers never edit the roadmap (parallel task PRs would all conflict on it), and an open task PR is the task's
-  status. Find a row by its task link (`[T-<nn>]`), never by its status text, which other rows share. `needs you`: it
-  waits on the user (an approval, a look or listen, a measurement on their machine), named in the task's `Gate:` line.
+  status. Find a row by its task link (`[T-<nn>]`), never by its status text, which other rows share.
+  - `todo`: not started, even while it waits for another task; "Depends on" says the wait, never the status.
+  - `blocked`: the work stopped and someone has to act. `needs you`: it waits on the user (an approval, a look or
+    listen, a measurement on their machine), named in the task's `Gate:` line. Boards show both as waiting on the user.
+  - `ready` is not a status. Dispatch sets a `ready` row, or one `blocked` only by its dependencies, to `todo` with a
+    Log line, unless the task's Result says it is really blocked.
 - **One step, one session.** Check no other open session holds this step for this phase (the host's session list);
   if one does, stop. A notice that arrives after your step is done gets one line, then stop.
 - **Waiting** on a long command: the host's own wait (Claude Code: `run_in_background` and its completion notice),
@@ -48,10 +55,13 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
   back to `gutix:feature-intake`.
 
 ## dispatch
-1. Ready = `todo` with every dependency `integrated` or `merged`. None: say what they wait on and end.
-2. Cut the release branch from main if it does not exist yet, and push it.
-3. Set the ready rows to `in progress` (committed plan: one commit on the release branch, pushed).
-4. Start one worker session per ready task: fresh context, **Sonnet, its own worktree**, from the release branch, with
+1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it). Startable = `todo` with every dependency `integrated` or `merged`. None: say what
+   they wait on and end.
+2. No release branch for this phase yet: a roadmap with no `Plan:` line gets the question of
+   [plan-to-local.md](../feature-intake/references/plan-to-local.md) (no answer: stop; local: move it first). Then cut
+   the branch from main and push it.
+3. Set the startable rows to `in progress` (committed plan: one commit on the release branch, pushed).
+4. Start one worker session per startable task: fresh context, **Sonnet, its own worktree**, from the release branch, with
    [worker-brief.md](../feature-intake/templates/worker-brief.md) filled in. The brief points to the task file (by
    absolute path for a local plan); don't retype it. Tasks of the same wave that add a migration must have their
    `V<n>` in the task file: assign it first if missing. Never swap a worker session for a subagent. The host starts
@@ -89,11 +99,16 @@ state.
      and format);
    - a rule the code must always follow → one `Invariants` line in `.claude/review.md`, linking that decision;
    - a contract → the repo's API or design doc;
-   - `CLAUDE.md` / `AGENTS.md` / `.cursor/rules` → only a convention every session in that repo needs, one line.
+   - `CLAUDE.md` / `AGENTS.md` / `.cursor/rules` → only a convention every session in that repo needs, one line; a
+     convention of one area → the steering file that loads only there, where the repo has them.
    Everything else (status, task details, handoff) is dropped: the PRs and commits keep it, the task Results included
    (workers copy them into their PR body). Commit it on the release branch as `docs: decisions from <slug>` before
    step 2, so CI, e2e and the review run once on it. A review fix that changes a decision updates its doc in the same
    fix commit. Public repos: the org's public-surface rules apply to what is distilled.
+   **Nothing may read the plan folder, which goes away:** in a checkout of the release branch,
+   `git grep -n -e '<plan path>' -e '<slug>' -- . ':!<plan path>'`. A test, build or script that reads it stops the
+   release until what it reads has its own place in the repo; a prose link to the folder is corrected. The slug is
+   there for paths built from parts: ignore its other hits.
 2. Add the `e2e` label (`gh pr edit <pr> --add-label e2e`): the whole e2e runs in CI, in the background. One
    `gh pr checks <pr> --watch --fail-fast` in the background; act on its completion notice.
 3. In parallel, `gutix:pr-review` on the release PR, its unreviewed task commits grouped into at most 4 areas, each
@@ -108,7 +123,7 @@ state.
 6. Set the rows to `merged`, the release line and a Log line. Committed plan: one roadmap-only commit on main (a
    roadmap-only PR if main is protected); on the last phase that commit `git rm`s the plan folder instead. Local
    plan, last phase: ask the user, then delete the folder and its `.git/info/exclude` line (it is not in git: this is
-   final).
+   final). Either way, repeat step 1's grep on main first: something that reads the folder stops the deletion.
 7. **Clean up**, in this same session:
    - Delete the merged branches, remote and local: the task branches and the release branch, each checked merged
      first. Remove the phase's leftover worktrees and their build output as in `integrate`, archiving their sessions

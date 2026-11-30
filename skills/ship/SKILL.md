@@ -64,6 +64,12 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
    release branch, one commit per task: `T-<nn>: <title>`, then remove that worker's worktree if clean (`git worktree
    remove`), else delete its git-ignored build output (`target`, `node_modules`, `dist`). Red or pending: leave it and
    say so.
+   - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's archive tool, once.
+     No tool, refused or denied: list it for the user to archive, like a kept one. Say archived only if the result does.
+     Never archive the session running this step.
+   - With `fdeck` on PATH, `fdeck closed --json` (exit 3: none) finds sessions closed by other means. Archive one by
+     `desktopId` only if its `task` starts with this roadmap's ref, its `desktopId` is not null and its `cwd` is a path
+     that no longer exists. A null `cwd` or `desktopId`, or another roadmap: list it for the user, never archive it.
 2. Resolve shared conflicts once (migration numbers, lockfiles). A conflict beyond that, or red release CI: hand it to
    a Sonnet session with the conflict and the two task files; don't redesign here.
 3. Don't rerun the workers' checks; rerun only what you resolved yourself.
@@ -104,10 +110,10 @@ state.
    plan, last phase: ask the user, then delete the folder and its `.git/info/exclude` line (it is not in git: this is
    final).
 7. **Clean up**, in this same session:
-   - Don't archive sessions (the host refuses it from an agent): list the phase's sessions in the Report for the user
-     to archive.
    - Delete the merged branches, remote and local: the task branches and the release branch, each checked merged
-     first. Remove the phase's leftover worktrees and their build output as in `integrate`; say how much it freed.
+     first. Remove the phase's leftover worktrees and their build output as in `integrate`, archiving their sessions
+     by `integrate` step 1's rule (never this one); say how much it freed. List the phase's sessions still open in the
+     Report.
    - Stop leftover servers this phase started (`lsof -nP -iTCP -sTCP:LISTEN | grep node`, check each is ours).
 
 ## handoff
@@ -126,5 +132,5 @@ the user and why, and the next mode to run. `gh pr checks` on the release PR onl
 
 ## Report
 Start with a table `T-<nn> | state | PR | waits on`. Then what changed in the files (commit sha for a committed
-plan), sessions started, sessions for the user to archive, branches deleted. End with the next prompt to paste
-(after integrate, its `Dispatch T-<nn>?` line).
+plan), sessions started, sessions archived, sessions left for the user to archive, branches deleted. End with the next
+prompt to paste (after integrate, its `Dispatch T-<nn>?` line).

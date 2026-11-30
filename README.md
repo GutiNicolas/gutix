@@ -11,7 +11,7 @@ person's daily work, and shared as they are.
 | --- | --- |
 | `gutix:triage` | Entry point when the kind or next step is unclear: classifies (bug, feature, product decision), weighs impact, proposes options, records decisions (`docs/decisions/`, review invariants) and hands off. Fast path for clear small bugs. |
 | `gutix:feature-intake` | Turns a requirement into a plan in files (local and git-excluded by default): challenge, blast radius, a roadmap with contracts and one task file per unit with executable acceptance criteria. Planning only; questions or ops work outside the plan go to a new session. `mode=refinement` turns an epic into a team refinement doc and tracker stories, for the team in the org profile. |
-| `gutix:ship` | Builds the plan in short fresh sessions: `dispatch` (one Sonnet worker per ready task), `integrate` (task PRs squashed into `release/<slug>-p<n>`), `release` (e2e label + pr-review in parallel; on the last phase, the plan's lasting decisions distilled into `docs/decisions/` and `.claude/review.md`; merge commit, then delete branches, worktrees and the plan, stop servers and list the sessions to archive), `handoff` (published, in flight, next steps with the prompt to paste) and `status`. |
+| `gutix:ship` | Builds the plan in short fresh sessions: `dispatch` (one Sonnet worker per ready task), `integrate` (task PRs squashed into `release/<slug>-p<n>`), `release` (e2e label + pr-review in parallel; on the last phase, the plan's lasting decisions distilled into `docs/decisions/` and `.claude/review.md`; merge commit, then delete branches, worktrees and the plan, stop servers; both modes archive a worker's session once its worktree is removed, where the host can, and list the rest), `handoff` (published, in flight, next steps with the prompt to paste) and `status`. |
 | `gutix:bug-fix` | Red test first, root cause, same pattern elsewhere, fix, production data check, close the gap. |
 | `gutix:sign-off` | Catches you up on a release or PR: expected vs built, the agents' decisions, the hunks to read, what the checks don't prove. Brief by default and records nothing; `mode=gate` adds a graded quiz when you ask for it. Never a merge condition. |
 | `gutix:pr-review` | Reviews a PR with one reviewer or a panel of up to 4 by risk area, verifies every finding (critical/high with a failing test), consolidates one ranked list, and fixes the approved ones test-first. Maps the blast radius itself, records the reviewed sha and skips what is already reviewed; reviewers write their reports to `.review/<sha>/` and hand back short summaries. |
@@ -122,6 +122,21 @@ worker brief). Why sign-off exists and the bar it holds: [PRINCIPLES.md](docs/PR
 
 Decision records: `docs/decisions/` in the repo for one product, in the infra repo (named in the global
 `CLAUDE.md`) for decisions across products.
+
+## Flightdeck (optional)
+
+[Flightdeck](https://github.com/nesolva/flightdeck) is a separate local board for gutix roadmaps and your Claude Code
+and Cursor sessions. It answers what is waiting on you, what is stuck or forgotten, and what is left to clean up, in a
+local app or with the `fdeck` command, which agents can ask too. It needs Node 24 or newer, git and macOS, which is
+more than gutix asks for.
+
+```bash
+npm i -g @nesolva/flightdeck && fdeck install && fdeck daemon install
+```
+
+`fdeck install` adds session hooks to your Claude Code and Cursor settings (`fdeck install --dry-run` shows the
+changes first), and `fdeck daemon install` adds a macOS LaunchAgent that keeps the board current. gutix works without
+it. With `fdeck` installed, `gutix:ship` also asks it for closed sessions that still need archiving.
 
 ## License
 

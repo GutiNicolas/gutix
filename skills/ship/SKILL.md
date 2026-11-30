@@ -129,7 +129,7 @@ state.
 7. **Clean up**, in this same session:
    - Delete the merged branches, remote and local: the task branches and the release branch, each checked merged
      first. Remove the phase's leftover worktrees and their build output as in `integrate`, archiving their sessions
-     by `integrate` step 1's rule (never this one); say how much it freed. List the phase's sessions still open in the
+     by `integrate` step 1's rule; say how much it freed. List the phase's sessions still open in the
      Report.
    - Stop leftover servers this phase started (`lsof -nP -iTCP -sTCP:LISTEN | grep node`, check each is ours).
 

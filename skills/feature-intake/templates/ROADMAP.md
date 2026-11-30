@@ -29,8 +29,7 @@ Plan: local · <absolute path of this folder>
 <!-- Status: todo | in progress | integrated | changes asked | needs you | merged | blocked. One line per task,
      updated by gutix:ship: dispatch (in progress), integrate (integrated: squashed into release/<slug>-p<n>; blocked
      when the task's Result says so; needs you while its Gate: waits on the user) and release (merged: the reviewed
-     release PR reached main). Workers never edit this file: parallel task PRs conflict on it, and an open PR is the
-     task's status. Task PRs target the phase's release branch, never main.
+     release PR reached main). Workers never edit this file. Task PRs target the phase's release branch, never main.
      todo: not started, even while it waits for another task ("Depends on" says that). blocked: the work stopped and
      someone has to act. There is no "ready" status. The line under each phase is its release line: keep it a comment. -->
 ### Phase 1: <name> (shippable on its own)

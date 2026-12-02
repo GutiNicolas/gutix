@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0
+
+- Protocols get model-checked before they are built: `feature-intake` step 2 has a Concurrency line that points to
+  `references/model-check.md` (when it pays and when a single guard is enough, how, where the spec lives, and what to
+  report when no tool is installed). It asks before installing a checker and never counts a model that did not run.
+- `pr-review` flags a timeout that decides without the lock the other side takes, and a `specs/*.tla` whose functions
+  the diff changed. The `verify` recipe template has a row for the spec's command.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.22.0
 
 - `ship` modes map the roadmap with one `grep` (headings, `Plan:` line, open rows) and read only Decisions, Contracts

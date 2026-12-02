@@ -49,6 +49,9 @@ Trigger: a migration file, an entity or column change, a backfill or data script
 Trigger: jobs, schedulers, queues, outbox, webhooks in or out, retries, a read-then-write on shared rows, anything that runs on more than one replica.
 - Retried requests, duplicated webhooks, jobs running on two replicas at once, at-least-once delivery.
 - Check-then-act races; unique constraints as the real guard.
+- A timeout or expiry that decides without the lock or transaction the other side takes: both can win.
+- The diff touches a function named in the header of a `specs/*.tla`: run its command from `.claude/verify.md`, if the
+  tool is installed (never install one for a review). A changed step the model doesn't have is a finding: the spec is stale.
 
 ## Failure handling
 Trigger: a call to the database, the IdP or another service added or changed; catch blocks; fallbacks; timeouts.

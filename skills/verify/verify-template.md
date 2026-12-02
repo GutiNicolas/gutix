@@ -15,6 +15,7 @@ Last checked: YYYY-MM-DD
 | Unit, one test | | | e.g. `-Dtest=Class#method`, `vitest run path -t name` |
 | Integration | | | local deps it needs |
 | e2e | | | e2e-repo scenario(s) that cover this repo |
+| Model check | | | repos with `specs/*.tla` only: pinned tool version, states and time; the `Broken` config must fail |
 
 ## Local dependencies
 How to start what the tests need (DB, Redis, Testcontainers, docker compose) and how to stop it.

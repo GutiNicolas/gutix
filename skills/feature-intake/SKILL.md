@@ -52,6 +52,8 @@ Then decide the rest:
 - **Security:** read the change through gutix:pr-review's `catalog.md` — new surface, who may call it, tenancy,
   platform-level access, secrets. Decide the rules now, not in review.
 - **Data:** migrations (expand/contract for canaries), backfills, volumes.
+- **Concurrency:** leases, claims, retries with side effects, timeouts that hand work over, outbox, reservations. When no
+  single guard settles it, model-check the design before writing its tasks ([model-check.md](references/model-check.md)).
 - **Operations:** what the infra repo must add (hosts, routes, env vars, secrets, NetworkPolicies) → an app request.
 - **Observability:** the milestones and events worth recording (the repo's observability standard).
 - **e2e:** one scenario per new user-facing flow in the product's e2e repo.

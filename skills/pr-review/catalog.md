@@ -52,6 +52,7 @@ Trigger: jobs, schedulers, queues, outbox, webhooks in or out, retries, a read-t
 - A timeout or expiry that decides without the lock or transaction the other side takes: both can win.
 - The diff touches a function named in the header of a `specs/*.tla`: run its command from `.claude/verify.md`, if the
   tool is installed (never install one for a review). A changed step the model doesn't have is a finding: the spec is stale.
+- A race that no single guard settles and no test reproduces: the finding names `gutix:model-check` as its next step.
 
 ## Failure handling
 Trigger: a call to the database, the IdP or another service added or changed; catch blocks; fallbacks; timeouts.

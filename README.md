@@ -17,6 +17,7 @@ person's daily work, and shared as they are.
 | `gutix:pr-review` | Reviews a PR with one reviewer or a panel of up to 4 by risk area, verifies every finding (critical/high with a failing test), consolidates one ranked list, and fixes the approved ones test-first. Maps the blast radius itself, records the reviewed sha and skips what is already reviewed; reviewers write their reports to `.review/<sha>/` and hand back short summaries. |
 | `gutix:peer-review` | Reviews a teammate's PR in a throwaway worktree with hard cost limits: design, complexity, security, concurrency, contracts and repo rules, at most ~10 ranked comments in a kind, questioning tone, and a map of what to read yourself. Shows everything in the chat and posts one review only after your OK; re-reviews only the delta. |
 | `gutix:verify` | Runs the checks that prove a change works and reports each as passed, failed or not run. Keeps the repo's recipe in `.claude/verify.md` so no session rediscovers how to build and test. Lint and type checks are compared with the base branch, so only the diagnostics your change adds count. |
+| `gutix:model-check` | Finds a project's protocols where two actors can break a promise (leases, claims, retries, hand-over timeouts), models the ones you pick in TLA+, and reports each promise as held, broken with the shortest order, or not model-checked, ending with the requirement to take to `feature-intake`. Asks before downloading a checker. |
 | `gutix:live-data-change` | Changes data in a live PostgreSQL without blocking it: generated dry-run and apply files, index-only access proven by a plan test, batches with commits, lock and statement timeouts, `ON_ERROR_STOP` for pipelines, verification queries; and the delta + recomputed-projection design that keeps such changes cheap. |
 | `gutix:learn` | Turns mistakes that repeat into safeguards that run (test, lint rule, review invariant, recipe line), prunes stale instructions; persists only with evidence and the user's yes. |
 | `gutix:design-doc` | Writes a design doc from decisions already taken: an HTML for people (browser, PDF) with inline SVG diagrams and a generated `<name>.llm.md` twin that agents read at about a third of the tokens. Writer and diagram subagents (the diagram author starts from one of eight templates and a theme-driven SVG kit, `draw.mjs`), a contradictions review against the code, a checker (`check-doc.mjs`), and routing (first-line pointer, `AGENTS.md` line, `extract-llm.mjs --check`). |
@@ -114,7 +115,7 @@ before a break or a fresh session.
 
 A teammate's PR → peer-review → your confirmation → one review.
 
-Supporting skills: `verify` before calling anything done, `learn` when a mistake repeats, `design-doc` when a decided
+Supporting skills: `verify` before calling anything done, `model-check` when a protocol has more than one actor, `learn` when a mistake repeats, `design-doc` when a decided
 design needs writing up, `ui-craft` after stageshow whenever a screen is built or reviewed.
 
 Per-repo files the skills maintain: `.claude/verify.md` (how to build and test), `.claude/review.md` (invariants,

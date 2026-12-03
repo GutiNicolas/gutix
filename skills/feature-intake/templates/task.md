@@ -21,6 +21,13 @@
 - **Rejected:** <the alternative>. Don't implement it.
 - **Explicitly out of scope:** <what a reader might assume is included>
 
+## Tests
+<!-- The tests that reach what this task changes (feature-intake step 2). Extend and new ones become criteria below. -->
+- **extend:** <test file › title, whose behaviour changes | none found>
+- **keep green:** <test file › title, which only reaches the changed file | none found>
+- **new test:** <flow in the plan with no test | none>
+- **Test map:** <suite <s>, <n> tests unmeasured | not configured | not available · <why>>
+
 ## Acceptance criteria (executable)
 <!-- Each line is a check the worker runs itself; the reviewer re-checks against the diff. -->
 - [ ] <behavior> — `<command that proves it>`

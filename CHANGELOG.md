@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0
+
+- New skill `gutix:model-check`, in place of the reference `feature-intake` had. "model-check this project" lists the
+  protocols worth checking with their evidence, models the ones you pick, and reports each promise as held, broken (with
+  the shortest order) or not model-checked, ending with a paragraph to take to `feature-intake`. The Concurrency line of
+  `feature-intake` and `pr-review` point to it.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.23.0
 
 - Protocols get model-checked before they are built: `feature-intake` step 2 has a Concurrency line that points to

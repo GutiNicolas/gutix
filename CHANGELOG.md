@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A plan folder holds one roadmap, named `ROADMAP.md` (feature-intake step 3, the roadmap template, ship): a phase
+  planned later is a new `### Phase` in it, a new feature gets its own folder, never a `phase-N-*.md` beside it.
+  Boards read only `ROADMAP.md`, so phases planned as files beside it went missing.
+
 ## 0.22.0
 
 - `ship` modes map the roadmap with one `grep` (headings, `Plan:` line, open rows) and read only Decisions, Contracts

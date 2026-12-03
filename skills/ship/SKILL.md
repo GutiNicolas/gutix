@@ -54,8 +54,8 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
 - **No CI** (no remote, no workflows, or checks failing in seconds on billing): run the repo's local check once on the
   head, with nothing else running, write the command and result in the Log, and treat it as CI. No remote: no
   release PR; `release` merges the release branch into the local main with a merge commit.
-- A plan change (scope, contracts, phases) is not shipping: edit the roadmap and task files with a Log line, or go
-  back to `gutix:feature-intake`.
+- A plan change (scope, contracts, phases) is not shipping: edit the roadmap and task files with a Log line (a new
+  phase is a `### Phase` in the roadmap, never a file beside it), or go back to `gutix:feature-intake`.
 
 ## dispatch
 1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it).

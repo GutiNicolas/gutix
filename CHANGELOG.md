@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.1
+
+- A plan folder holds one roadmap, named `ROADMAP.md` (feature-intake step 3, the roadmap template, ship): a phase
+  planned later is a new `### Phase` in it, a new feature gets its own folder, never a `phase-N-*.md` beside it.
+  Boards read only `ROADMAP.md`, so phases planned as files beside it went missing.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.24.0
 
 - New skill `gutix:model-check`, in place of the reference `feature-intake` had. "model-check this project" lists the

@@ -83,6 +83,9 @@ that repo's main checkout.
   ([plan-to-local.md](references/plan-to-local.md)). Local: move it before editing the plan.
 - **Nothing executable lives in the plan folder**, local or committed: it is deleted when the feature ships. Fixtures,
   captures or data a test reads go in the repo's test folders from the start, and the task file names that path.
+- **One roadmap per folder, named `ROADMAP.md`.** A phase planned later is a new `### Phase` in it (a new folder once
+  it is deleted); a new feature gets its own folder (`<plan folder>/<slug>/` when the repo's plan folder holds a
+  roadmap itself). Never a `phase-N-*.md` beside a `ROADMAP.md`: ship and the boards read only that file.
 - One phase if it fits in one reviewable change per repo. Otherwise phases, each one shippable on its own, ordered
   so nothing deployed depends on a later phase.
 - `ROADMAP.md`: goal, hypothesis and definition of done (the user's words), decisions (with the reason), contracts

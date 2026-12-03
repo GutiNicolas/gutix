@@ -39,7 +39,9 @@ Trigger: a new or changed public, integration, internal-port or webhook endpoint
 
 ## Dangerous sinks
 Trigger: an added line names one of the sinks below, or the diff touches `.github/workflows/` (a grep of the added
-lines, not a judgment). A sink is a finding only when data from outside reaches it; with constant input, say so and move on.
+lines, not a judgment). Code, HTML and deserialization sinks are findings only when data from outside reaches them;
+with constant input, say so and move on. The crypto, TLS and GitHub Actions items are findings as written, whatever
+the input.
 - Code or shell from data: JS `eval`, `new Function`, `child_process` `exec`/`execSync` or `shell: true`; Java
   `Runtime.exec`, `ProcessBuilder` with `sh -c`/`bash -c`; Python `os.system`, `subprocess` with `shell=True`.
 - HTML from data: `dangerouslySetInnerHTML`, `innerHTML`/`outerHTML`, `document.write`, `v-html`; a `<script src>`

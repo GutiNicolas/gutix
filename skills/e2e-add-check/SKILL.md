@@ -32,7 +32,8 @@ takes `owner/name:path`). Coverage is per file, not per behaviour: pick the spec
 With both, the catalog decides fixtures and tags, the map which spec already reaches the flow. With no catalog, take
 fixtures, helpers and tags from that spec. Not configured, unmeasured tests or no test known to reach a file are not
 "no tests": `grep` the specs before starting a new one. No localci or no suite for the repo, a localci without `map`,
-or its daemon down: go on without the map and say in the report that it was not used, and why.
+or its daemon down: go on without the map and say in the report that it was not used, and why. A map that answers
+`"configured": false` was not used either: say that the suite has no coverage configured.
 
 Then `grep -n` the owning spec for the screen or behaviour. Read that spec's neighbouring tests, not the whole suite.
 

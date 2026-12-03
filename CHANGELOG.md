@@ -18,6 +18,9 @@
   report when no tool is installed). It asks before installing a checker and never counts a model that did not run.
 - `pr-review` flags a timeout that decides without the lock the other side takes, and a `specs/*.tla` whose functions
   the diff changed. The `verify` recipe template has a row for the spec's command.
+- `pr-review` has a "Dangerous sinks" section: code or shell, HTML, deserialization, crypto and TLS sinks (Java
+  included) and GitHub Actions workflows, fired by a grep of the added lines and reported only when outside data
+  reaches the sink. It replaces the per-edit pattern hook of the security-guidance plugin.
 - After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.22.0

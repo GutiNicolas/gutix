@@ -37,6 +37,25 @@ Trigger: a new or changed public, integration, internal-port or webhook endpoint
 - Audience/product confusion; path normalization (`%`, `;`, `//`, dot segments, encoded slashes).
 - Rate limiter keys and eviction; fail-closed vs 503; SSRF (redirects, response size, private addresses).
 
+## Dangerous sinks
+Trigger: an added line names one of the sinks below, or the diff touches `.github/workflows/` (a grep of the added
+lines, not a judgment). Code, HTML and deserialization sinks are findings only when data from outside reaches them;
+with constant input, say so and move on. The crypto, TLS and GitHub Actions items are findings as written, whatever
+the input.
+- Code or shell from data: JS `eval`, `new Function`, `child_process` `exec`/`execSync` or `shell: true`; Java
+  `Runtime.exec`, `ProcessBuilder` with `sh -c`/`bash -c`; Python `os.system`, `subprocess` with `shell=True`.
+- HTML from data: `dangerouslySetInnerHTML`, `innerHTML`/`outerHTML`, `document.write`, `v-html`; a `<script src>`
+  from another origin without `integrity` (SRI).
+- Deserialization of untrusted input: Java `ObjectInputStream.readObject`, Jackson default typing
+  (`activateDefaultTyping`, `@JsonTypeInfo(use = Id.CLASS)`), SnakeYAML `new Yaml()` without a safe constructor;
+  Python `pickle`, `yaml.load` without `SafeLoader`; XML parsers with external entities left on (XXE).
+- Crypto and TLS: AES in ECB mode (`AES/ECB`, or `Cipher.getInstance("AES")`, which defaults to it), Node
+  `createCipher` (no IV), a fixed or reused IV or nonce; certificate checks off (a `TrustManager` that trusts all, a
+  `HostnameVerifier` returning true, `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `verify=False`,
+  `InsecureSkipVerify`).
+- GitHub Actions: `${{ github.event.* }}` (titles, bodies, branch names) inside `run:`; `pull_request_target` that
+  checks out the PR's code; third-party actions not pinned to a commit SHA; `permissions` wider than the job needs.
+
 ## Data and migrations
 Trigger: a migration file, an entity or column change, a backfill or data script, a new query on a big table, a transaction boundary moved.
 - Expand/contract: the previous release must run against the new schema (canaries); no rename/drop in the same release.
@@ -49,6 +68,10 @@ Trigger: a migration file, an entity or column change, a backfill or data script
 Trigger: jobs, schedulers, queues, outbox, webhooks in or out, retries, a read-then-write on shared rows, anything that runs on more than one replica.
 - Retried requests, duplicated webhooks, jobs running on two replicas at once, at-least-once delivery.
 - Check-then-act races; unique constraints as the real guard.
+- A timeout or expiry that decides without the lock or transaction the other side takes: both can win.
+- The diff touches a function named in the header of a `specs/*.tla`: run its command from `.claude/verify.md`, if the
+  tool is installed (never install one for a review). A changed step the model doesn't have is a finding: the spec is stale.
+- A race that no single guard settles and no test reproduces: the finding names `gutix:model-check` as its next step.
 
 ## Failure handling
 Trigger: a call to the database, the IdP or another service added or changed; catch blocks; fallbacks; timeouts.

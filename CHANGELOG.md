@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.24.0
+
+- New skill `gutix:model-check`, in place of the reference `feature-intake` had. "model-check this project" lists the
+  protocols worth checking with their evidence, models the ones you pick, and reports each promise as held, broken (with
+  the shortest order) or not model-checked, ending with a paragraph to take to `feature-intake`. The Concurrency line of
+  `feature-intake` and `pr-review` point to it.
+- In a repo with a localci suite, `feature-intake` step 2 and `e2e-add-check` read `localci map`. Each task lists the
+  tests that reach what it changes, marked extend, keep green or new test. Without the map they work as before and say
+  it was not used.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
+## 0.23.0
+
+- Protocols get model-checked before they are built: `feature-intake` step 2 has a Concurrency line that points to
+  `references/model-check.md` (when it pays and when a single guard is enough, how, where the spec lives, and what to
+  report when no tool is installed). It asks before installing a checker and never counts a model that did not run.
+- `pr-review` flags a timeout that decides without the lock the other side takes, and a `specs/*.tla` whose functions
+  the diff changed. The `verify` recipe template has a row for the spec's command.
+- `pr-review` has a "Dangerous sinks" section: code or shell, HTML, deserialization, crypto and TLS sinks (Java
+  included) and GitHub Actions workflows, fired by a grep of the added lines and reported only when outside data
+  reaches the sink. It replaces the per-edit pattern hook of the security-guidance plugin.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.22.0
 
 - `ship` modes map the roadmap with one `grep` (headings, `Plan:` line, open rows) and read only Decisions, Contracts

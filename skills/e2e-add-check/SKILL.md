@@ -16,12 +16,23 @@ args:
 A check goes where its flow already lives, with the fixtures that already reach its state. Never start a new suite or
 a new login helper from scratch. Which tests are worth writing at all: `test-suite-prune`.
 
-## 1. Read the catalog
-Find the suite's e2e CLI and runner in its `AGENTS.md` (called `<org>-e2e` and `scripts/run-e2e.sh` below). Run
-`<org>-e2e catalog --suite-dir <suite-dir>` and read only its tables:
+## 1. Read the catalog or the test map
+Find the suite's e2e CLI and runner in its `AGENTS.md` (called `<org>-e2e` and `scripts/run-e2e.sh` below). Read
+whichever of the two the repo has.
+
+**Catalog:** run `<org>-e2e catalog --suite-dir <suite-dir>` and read only its tables:
 - **Tags**: which tag (and so which specs) owns the flow.
 - **Fixtures** and **Helpers**: the one that creates the people and tenants, and the one that signs in or reaches the screen.
 - **Actors**: seeded people exist only for the serial lane (see 3).
+
+**Test map** (a localci suite: one in `localci config` whose `repos` include the repo):
+`localci map --suite <s> --file <files of the flow> --json` lists the tests that reach them (a suite of several repos
+takes `owner/name:path`). Coverage is per file, not per behaviour: pick the spec by its tests' titles and files.
+
+With both, the catalog decides fixtures and tags, the map which spec already reaches the flow. With no catalog, take
+fixtures, helpers and tags from that spec. Not configured, unmeasured tests or no test known to reach a file are not
+"no tests": `grep` the specs before starting a new one. No localci or no suite for the repo, a localci without `map`,
+or its daemon down: go on without the map and say in the report that it was not used, and why.
 
 Then `grep -n` the owning spec for the screen or behaviour. Read that spec's neighbouring tests, not the whole suite.
 

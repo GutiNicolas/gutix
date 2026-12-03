@@ -6,6 +6,9 @@
   protocols worth checking with their evidence, models the ones you pick, and reports each promise as held, broken (with
   the shortest order) or not model-checked, ending with a paragraph to take to `feature-intake`. The Concurrency line of
   `feature-intake` and `pr-review` point to it.
+- In a repo with a localci suite, `feature-intake` step 2 and `e2e-add-check` read `localci map`. Each task lists the
+  tests that reach what it changes, marked extend, keep green or new test. Without the map they work as before and say
+  it was not used.
 - After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.23.0

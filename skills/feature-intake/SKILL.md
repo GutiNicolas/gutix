@@ -46,6 +46,15 @@ line can't decide):
   (`rg -l '\b<Symbol>\b'` in the repo and the product's sibling repos: back + front + e2e); the contracts that
   describe them (`docs/API.md`, OpenAPI, event schemas, front API clients, e2e scenarios); the config (env vars,
   flags, secrets); and the tests that cover them today, which become acceptance criteria.
+- **Test map:** when the repo has a localci suite (one in `localci config` whose `repos` include it), run
+  `localci map --file <path>... --suite <s> --json` on the files of the blast radius, once for each such suite (a suite
+  of several repos takes `owner/name:path`). Coverage is per file, not per behaviour, so read each test's title and
+  file too. In the Tests block of the task that changes the file, mark each test **extend** (its behaviour changes) or
+  **keep green** (it only reaches the file); a flow in the plan with no test gets **new test**. Write in the roadmap
+  what the map can't tell, never as "no tests": not configured (`configured: false`), `unmeasured` tests (they could
+  reach it), a file with no test known to reach it. No localci or no suite for the repo, a localci without `map`, or
+  its daemon down: go on without the map, find the tests by search, and record `Test map: not available · <why>` in the
+  roadmap.
 
 Then decide the rest:
 - **Repos and contracts:** which repos change, and the API or event shapes between them.

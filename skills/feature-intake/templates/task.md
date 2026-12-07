@@ -1,6 +1,6 @@
 # T-<nn>: <title>
 
-- **Roadmap:** ../ROADMAP.md · **Phase:** <n> · **Repo:** <repo> · **Base branch:** release/<slug>-p<n> (PR targets it, not main) · **Branch:** <type>/<slug>
+- **Roadmap:** ../ROADMAP.md · **Phase:** <n> · **Repo:** <repo> · **Base branch:** release/<slug> (PR targets it, not main) · **Branch:** <type>/<slug>
 - **Depends on:** <T-xx integrated | none> · **Model:** sonnet · **Review tier:** <read | evidence> (`read` when it touches a human-read path)
 - **Gate:** <what only the user can do before this counts as done (approve, look or listen, measure on their machine) | none>
 

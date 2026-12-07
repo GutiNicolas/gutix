@@ -7,9 +7,9 @@ docs. The `Plan:` line is the answer, so a roadmap that has one is never asked a
 
 **Never with a phase in flight.** Ask and move only when, after `git fetch --prune`, both are empty (no remote: the
 first alone; a remote but no `gh`: don't ask yet):
-- `git branch -a --no-merged <main> --list '*release/<slug>-p*'`
+- `git branch -a --no-merged <main> --list '*release/<slug>*'`
 - `gh pr list --state open --limit 200 --json number,baseRefName,headRefName`, kept where base or head starts with
-  `release/<slug>-p`
+  `release/<slug>` (one branch per roadmap; older roadmaps: `release/<slug>-p<n>`)
 
 Until then the plan works as committed and nothing is asked.
 

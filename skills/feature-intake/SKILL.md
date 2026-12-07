@@ -75,7 +75,7 @@ fresh session that starts from the files alone. Use the [templates](templates/) 
 that repo's main checkout.
 - **The plan is a working file, not history.** By default it stays **local**: add the folder to `.git/info/exclude`
   (never to `.gitignore`, which is a team file) and write `Plan: local · <absolute path of the folder>` at the top of
-  the roadmap. What must outlive it is distilled into the repo's docs when the last phase ships (`gutix:ship
+  the roadmap. What must outlive it is distilled into the repo's docs when the roadmap ships (`gutix:ship
   release`), then the folder is deleted. Write `Plan: committed · <why>` only when someone outside this machine needs
   it (teammates, cloud sessions, another computer); ask when unsure. A public repo is always `local`: plans name
   internals.
@@ -86,14 +86,18 @@ that repo's main checkout.
 - **One roadmap per folder, named `ROADMAP.md`.** A phase planned later is a new `### Phase` in it (a new folder once
   it is deleted); a new feature gets its own folder (`<plan folder>/<slug>/` when the repo's plan folder holds a
   roadmap itself). Never a `phase-N-*.md` beside a `ROADMAP.md`: ship and the boards read only that file.
-- One phase if it fits in one reviewable change per repo. Otherwise phases, each one shippable on its own, ordered
-  so nothing deployed depends on a later phase.
+- The roadmap ships **once, at the end**: one release branch, one review, one merge (`gutix:ship`). Phases are only
+  the order of the work (waves of dependencies), not releases. Mark a phase `Ships alone: <reason>` only when
+  something in it must reach main before a later phase can be built or deployed (a migration another service reads,
+  an API another repo consumes); ask the user before adding one.
 - `ROADMAP.md`: goal, hypothesis and definition of done (the user's words), decisions (with the reason), contracts
-  (API/event shapes, security rules from step 2), the phases with a release line (its branch filled in) and a status
+  (API/event shapes, security rules from step 2), one release line (its branch filled in), the phases with a status
   table, open questions. Every row starts as `todo`; what it waits for goes in "Depends on", never in the status.
 - One `tasks/T-<nn>.md` per unit: repo, base branch, scope, contract, and **executable acceptance criteria** (each
   with the command that proves it; for a user-facing flow, its own e2e spec only: the whole e2e and CI run at
-  release, never in a task). Specific enough that a Sonnet worker builds it without this conversation. Each gets a
+  release, never in a task). Specific enough that a Sonnet worker builds it without this conversation, and small
+  enough to finish in ~100 turns (one concern, a handful of files; workers of 280 turns ran past 500k context): split
+  anything bigger. Each gets a
   **Review tier**: `read` when it touches a human-read path (`.claude/review.md`, else gutix:sign-off's default list),
   `evidence` otherwise. A step only the user can do (an approval, a look or listen, a measurement on their machine)
   goes in its `Gate:` line.
@@ -102,7 +106,8 @@ that repo's main checkout.
 - Tasks that can run in the same wave and add a migration get their `V<n>` assigned in the task file: workers cut
   from the same main all pick the same "next free" number.
 - Iterate on the files: when the user edits or comments, read the change and answer it; don't restate the plan.
-- Task files name the phase's release branch, `release/<slug>-p<n>`, as their base branch (see `gutix:ship`).
+- Task files name the roadmap's release branch, `release/<slug>`, as their base branch (see `gutix:ship`). Re-planning
+  an older roadmap that already has a `release/<slug>-p<n>` branch open: new tasks use that branch.
 - When the user approves, record it in the plan's `LOG.md` and **end this session**. Don't build from here. A `local`
   plan needs nothing else: later sessions run in this checkout and workers get the task file by absolute path. A
   `committed` plan goes onto main first (a docs-only PR the user merges): new sessions start from the base branch,

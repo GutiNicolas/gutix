@@ -35,10 +35,17 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
   worktrees don't contain it, so give paths to it as absolute paths. `committed`: each write below is one plan-only
   commit, on the branch named there. No `Plan:` line: works as committed while a phase is in flight; before the next
   one opens, the user chooses, as in [plan-to-local.md](../feature-intake/references/plan-to-local.md).
-- **Release line:** one per phase, an HTML comment `<!-- Release PR: … -->` (plain text in older roadmaps). Find it by
-  `Release PR`, edit it in the format it has, keep every field, and never write `--` inside the comment.
-- **Release branch:** each phase builds on `release/<slug>-p<n>`, cut from main by the phase's first dispatch. Task
-  PRs target it, never main. One review per release, not per task.
+- **One release per roadmap, at the end.** Phases order the work (waves of dependencies); they don't ship on their own.
+  Every phase builds on one branch, `release/<slug>`, cut from main by the roadmap's first dispatch; task PRs target
+  it, never main. `release` runs once, when every row of every phase is `integrated`: one review, one e2e, one merge.
+  - The one exception: a phase whose roadmap line says `Ships alone: <reason>` (something must be on main before the
+    next phase can be built or deployed, e.g. a migration another service reads). Only then `release` runs for that
+    phase, and the branch goes on for the rest.
+  - Older roadmaps with a `release/<slug>-p<n>` branch: keep using the branch their release line names; a new phase
+    adds its tasks to that same branch instead of cutting another.
+- **Release line:** one per roadmap (older roadmaps: one per phase, use the open one), an HTML comment
+  `<!-- Release PR: … -->` (plain text in older roadmaps). Find it by `Release PR`, edit it in the format it has, keep
+  every field, and never write `--` inside the comment.
 - **Rows:** `todo | in progress | integrated | changes asked | needs you | blocked | merged`. Only this skill edits
   them; workers never edit the roadmap (parallel task PRs would all conflict on it), and an open task PR is the task's
   status. Find a row by its task link (`[T-<nn>]`), never by its status text, which other rows share.
@@ -47,8 +54,9 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
     listen, a measurement on their machine), named in the task's `Gate:` line. Boards show both as waiting on the user.
   - `ready` is not a status. Dispatch sets a `ready` row, or one `blocked` only by its dependencies, to `todo` with a
     Log line, unless the task's Result says it is really blocked.
-- **One step, one session.** Check no other open session holds this step for this phase (the host's session list);
-  if one does, stop. A notice that arrives after your step is done gets one line, then stop.
+- **One step, one session.** Check no other open session holds this step for this phase (the host's session list,
+  read once at the start, never again to follow workers); if one does, stop. A notice that arrives after your step is
+  done gets one line, then stop.
 - **Waiting** on a long command: the host's own wait (Claude Code: `run_in_background` and its completion notice),
   never `sleep`, `tail -f` or a polling loop in the foreground.
 - **No CI** (no remote, no workflows, or checks failing in seconds on billing): run the repo's local check once on the
@@ -60,7 +68,7 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
 ## dispatch
 1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it).
    Startable = `todo` with every dependency `integrated` or `merged`. None: say what they wait on and end.
-2. No release branch for this phase yet: a roadmap with no `Plan:` line gets the question of
+2. No release branch for this roadmap yet: a roadmap with no `Plan:` line gets the question of
    [plan-to-local.md](../feature-intake/references/plan-to-local.md) (no answer: stop; local: move it first). Then cut
    the branch from main and push it.
 3. Set the startable rows to `in progress` (committed plan: one commit on the release branch, pushed).
@@ -78,26 +86,33 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
    remove`), else delete its git-ignored build output (`target`, `node_modules`, `dist`). Red or pending: leave it and
    say so.
    - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's archive tool, once.
-     No tool, refused or denied: list it for the user to archive, like a kept one. Say archived only if the result does.
+     No tool, refused, denied or "no verdict": never retry; list it for the user to archive, like a kept one. Say
+     archived only if the result does. (Allowing `mcp__ccd_session_mgmt__archive_session` in the user's
+     `permissions.allow` avoids the auto-mode "no verdict" refusal: 186 in the week of 2026-11-29.)
      Never archive the session running this step.
    - With `fdeck` on PATH, `fdeck closed --json` (exit 3: none) finds sessions closed by other means. Archive one by
      `desktopId` only if its `task` starts with this roadmap's ref, its `desktopId` is not null and its `cwd` is a path
      that no longer exists. A null `cwd` or `desktopId`, or another roadmap: list it for the user, never archive it.
 2. Resolve shared conflicts once (migration numbers, lockfiles). A conflict beyond that, or red release CI: hand it to
-   a Sonnet session with the conflict and the two task files; don't redesign here.
+   a Sonnet session with the conflict and the two task files; don't redesign here. The branch lives for the whole
+   roadmap: when main has moved, merge main into it here (one merge commit), so the one release at the end has no
+   surprise conflicts.
 3. Don't rerun the workers' checks; rerun only what you resolved yourself.
-4. Open or update the release PR to main: its CI is the one combined check. Read it, don't also run it locally. Put
-   its link in the release line.
+4. Open the release PR to main as a **draft** the first time (update it after): its CI is the one combined check.
+   Read it, don't also run it locally. Put its link in the release line.
 5. Set the rows to `integrated` (`blocked` when the task's Result says so, `needs you` while its `Gate:` is open);
-   committed plan: one commit on the release branch. End with one line: `Dispatch T-<nn>?` (or `Release?`) and why
-   it stops here (a new session needs a turn the user typed). If the user's command already said to go on, run
-   `dispatch` here.
+   committed plan: one commit on the release branch. End with one line and why it stops here (a new session needs a
+   turn the user typed): `Dispatch T-<nn>?` while any row of any phase is still `todo` (the next phase's rows
+   included, once their dependencies are `integrated`); `Release?` only when every row of the roadmap is
+   `integrated`, or for a `Ships alone` phase. Never offer a release in between. If the user's command already said
+   to go on, run `dispatch` here.
 
 ## release
-A fresh session on the release PR to main; on the main model when the phase holds contracts, security or tricky
-state.
-1. **Last phase only, first: distill.** The plan goes after this release; keep what a future change must know, where
-   it is read on demand, never in always-loaded files by default:
+A fresh session on the release PR to main, once per roadmap, when every row is `integrated` (or for a `Ships alone`
+phase); on the main model when the roadmap holds contracts, security or tricky state. Rows still open: say which and
+stop; this is not a release yet. Mark the draft PR ready for review.
+1. **First: distill** (skip it for a `Ships alone` phase that isn't the last). The plan goes after this release;
+   keep what a future change must know, where it is read on demand, never in always-loaded files by default:
    - a product decision or a choice between options → `docs/decisions/NNNN-<slug>.md` (gutix:triage step 4's place
      and format);
    - a rule the code must always follow → one `Invariants` line in `.claude/review.md`, linking that decision;
@@ -124,15 +139,15 @@ state.
    (keeps the per-task commits). `gutix:sign-off` (brief) is offered for the user to read, never required; it reads
    the plan, so it comes before the plan is removed.
 6. Set the rows to `merged` with their Note moved to the Log, the release line and a Log line. Committed plan: one
-   plan-only commit on main (a plan-only PR if main is protected); on the last phase that commit `git rm`s the folder
-   instead. Local plan, last phase: ask the user, then delete the folder and its `.git/info/exclude` line (it is not
+   plan-only commit on main (a plan-only PR if main is protected); when the whole roadmap shipped, that commit
+   `git rm`s the folder instead. Local plan, whole roadmap shipped: ask the user, then delete the folder and its `.git/info/exclude` line (it is not
    in git: this is final). Either way, repeat step 1's grep on main first: a reader of the folder stops the deletion.
 7. **Clean up**, in this same session:
    - Delete the merged branches, remote and local: the task branches and the release branch, each checked merged
-     first. Remove the phase's leftover worktrees and their build output as in `integrate`, archiving their sessions
-     by `integrate` step 1's rule; say how much it freed. List the phase's sessions still open in the
-     Report.
-   - Stop leftover servers this phase started (`lsof -nP -iTCP -sTCP:LISTEN | grep node`, check each is ours).
+     first (after a `Ships alone` phase the release branch stays: the rest of the roadmap builds on it). Remove the
+     roadmap's leftover worktrees and their build output as in `integrate`, archiving their sessions by `integrate`
+     step 1's rule; say how much it freed. List its sessions still open in the Report.
+   - Stop leftover servers this roadmap started (`lsof -nP -iTCP -sTCP:LISTEN | grep node`, check each is ours).
 
 ## handoff
 Write (or replace) the roadmap's `## Handoff` section, dated:
@@ -140,7 +155,7 @@ Write (or replace) the roadmap's `## Handoff` section, dated:
 - **In flight:** open PRs, running sessions, blocked tasks and why.
 - **Next steps:** for each, the project (repo or folder) and the exact prompt to paste into a fresh session, in a
   fenced block, complete enough that nothing from this conversation is needed.
-Committed plan: commit it alone, on the branch the roadmap lives on (the release branch while a phase is in flight,
+Committed plan: commit it alone, on the branch the roadmap lives on (the release branch until the roadmap ships,
 else main). Show the user the prompts; for a local plan, each prompt names the checkout to run in. Also used when any
 session passes the context budget.
 

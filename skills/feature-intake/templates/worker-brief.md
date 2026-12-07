@@ -19,6 +19,10 @@ Implement `<absolute path of the plan folder>/tasks/T-<nn>.md` in <repo>, starti
   review skips it. Keep tool output small (CLAUDE.md "Context budget").
 - If the spec is wrong or blocked, stop: write the problem under "Result" (in a draft PR if there is code), and end.
   Don't improvise a different design.
-- A command running in the background (render, gate, e2e) is part of this turn: wait for its completion notice;
-  never end the turn "waiting on" it.
-- This task only. When the PR is open, end the session.
+- A command running in the background (render, gate, e2e) is part of this task: keep working on what doesn't depend
+  on it, and when it is the only thing left, end the turn with no wait command; its completion notice wakes you to
+  finish. Never `sleep`, `tail -f`, an `until` loop or reading its output file to wait (`Monitor` only to catch a line
+  early). Don't report done or end the session before the notice.
+- Batch independent reads and commands in one message; read by line range. Edit only inside your worktree.
+- This task only. If it needs more than ~150 turns it is too big: stop, write what is done and what is left under
+  "Result", open a draft PR, and end so the plan can split it. When the PR is open, end the session.

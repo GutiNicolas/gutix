@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.24.2
+
+- **One release per roadmap, at the end** (ship, feature-intake, ROADMAP and task templates, plan-to-local, README).
+  Every phase builds on one branch, `release/<slug>`; integrate asks `Dispatch T-nn?` until every row of every phase
+  is integrated and only then `Release?`, instead of a release every few tasks. The release PR opens as a draft and
+  integrate merges main into the branch when main moves. A phase marked `Ships alone: <reason>` still releases early.
+  Older roadmaps keep the `release/<slug>-p<n>` branch their release line names.
+- Session review, week of 2026-11-29 (286 sessions, 148 past 250k context):
+  - Task size cap (feature-intake): a task fits in ~100 turns; workers of 280 turns reached 500k.
+  - Worker brief: waiting on a background check ends the turn with no wait command (the notice wakes the worker);
+    never `tail -f`/`sleep`/`until` on its output (~150 blocked waits); batch calls; edit only in the worktree; a task
+    past ~150 turns stops with a draft PR so the plan can split it.
+  - ship: the session list is read once, never to follow workers (215 `list_sessions` calls); `archive_session`
+    is never retried on "no verdict" (186 errors) and the fix is an allow rule.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.24.1
 
 - A plan folder holds one roadmap, named `ROADMAP.md` (feature-intake step 3, the roadmap template, ship): a phase

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- ship: a request with the line `unattended merge=never|after-review` (Flightdeck's autopilot) runs `dispatch`,
+  `integrate` or `release` with nobody there. Dispatch asks `fdeck pilot worker` for each worker instead of opening
+  sessions; integrate archives nothing and removes no worktree; with `never`, release stops at a clean, ready PR without
+  merging it. Questions go through `AskUserQuestion`. Without the line, nothing changes.
+
 ## 0.24.2
 
 - **One release per roadmap, at the end** (ship, feature-intake, ROADMAP and task templates, plan-to-local, README).

@@ -74,8 +74,9 @@ request. With it, the rest of this skill holds, except:
   session. Common's session title and "One step, one session" are skipped: Flightdeck runs one step per roadmap and
   already named this session.
 - **The user:** ask a decision that is theirs with `AskUserQuestion`, complete without this conversation, in their
-  language (the roadmap's). Never end on a prompt to paste or a `Dispatch?` / `Release?` line, and don't run the next
-  step here: end with the Report.
+  language (the roadmap's).
+- **The ending** (replaces the last sentence of Report): the Report with no prompt or command to paste, not even to
+  retry what failed, and no `Dispatch?` / `Release?` line. Don't run the next step here: Flightdeck starts it.
 - **dispatch,** step 4: run `fdeck pilot worker <absolute roadmap path>:T-<nn>` once per startable task instead of
   starting a session (no brief to write; still assign any missing `V<n>` first). `started`, `queued` and `already` all
   count as dispatched. Exit 1 or any other failure: that row back to `todo` with one Log line saying what it printed,

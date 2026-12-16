@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.25.0
 
 - ship: a request with the line `unattended merge=never|after-review` (Flightdeck's autopilot) runs `dispatch`,
   `integrate` or `release` with nobody there. Dispatch asks `fdeck pilot worker` for each worker instead of opening
   sessions; integrate archives nothing and removes no worktree; with `never`, release stops at a clean, ready PR without
   merging it. Questions go through `AskUserQuestion`. Without the line, nothing changes.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
 
 ## 0.24.2
 

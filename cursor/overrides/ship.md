@@ -11,6 +11,7 @@ here.
   (step 3 below acts on it).
 - **Models:** "Sonnet" means a fast model from Cursor's model list, "the main model" a stronger one; pick the closest
   the user has enabled, and ask before using a stronger one.
+- **"Keep going"** applies inside the story, up to its PR; dispatch step 4 below says when to ask first.
 - **Repo rules:** besides `CLAUDE.md`, read the repo's `AGENTS.md` and `.cursor/rules/`.
 - **One story, one branch.** The roadmap's `Branch:` line names it and its base (feature-intake writes it). Without
   that line: the repo's branch rule applied to the ticket (e.g. `feature/<KEY>`), cut from the branch the repo's PRs
@@ -61,7 +62,7 @@ Replaces dispatch, integrate and release above.
 ### Worker prompt
 The filled worker brief, starting with `Work only in <absolute story worktree path>`, with these changes (Cursor loads
 neither the user's global `CLAUDE.md` nor Claude Code's hooks):
-- Replace its PR lines with: "Commit on `<story branch>`, one commit per task (`<KEY>: T-<nn> <title>`), and push it.
+- Replace its PR and merge lines with: "Commit on `<story branch>`, one commit per task (`<KEY>: T-<nn> <title>`), and push it.
   Don't open a PR and don't merge. Your task file's Result is your report. If the spec is wrong or blocked, write
   that in the Result, commit nothing broken, and end."
 - Replace its background-command line and its "Context budget" pointer with: "Run each long check (build, tests, the

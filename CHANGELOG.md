@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.26.0
+
+- **ship keeps going.** The user's `dispatch`, `integrate` or `release` authorises the rest of the roadmap: it
+  integrates what is green, dispatches what that unblocks and starts the release, instead of ending each step on
+  `Dispatch T-nn?`, `Release?` or a prompt to paste. It stops only for a `Gate:`, a change of scope, contract or
+  decision, a deletion nothing can bring back, a merge to main kept for a person, or three failed attempts.
+- **Workers merge their own PR** into `release/<slug>` when its CI is green. Never into main, and never with an open
+  `Gate:`. Flightdeck's unattended workers still leave it to `integrate`.
+- **The fewest tasks that work** (feature-intake): start from one task and split only for real parallel work, another
+  repo, something that must happen in between, or size. A chain in one repo is one task; `dispatch` joins the chains of
+  older roadmaps.
+- After updating, restart Claude Code.
+
 ## 0.25.0
 
 - ship: a request with the line `unattended merge=never|after-review` (Flightdeck's autopilot) runs `dispatch`,

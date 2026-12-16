@@ -95,12 +95,22 @@ that repo's main checkout.
   table, open questions. Every row starts as `todo`; what it waits for goes in "Depends on", never in the status.
 - One `tasks/T-<nn>.md` per unit: repo, base branch, scope, contract, and **executable acceptance criteria** (each
   with the command that proves it; for a user-facing flow, its own e2e spec only: the whole e2e and CI run at
-  release, never in a task). Specific enough that a Sonnet worker builds it without this conversation, and small
-  enough to finish in ~100 turns (one concern, a handful of files; workers of 280 turns ran past 500k context): split
-  anything bigger. Each gets a
+  release, never in a task). Specific enough that a Sonnet worker builds it without this conversation. Each gets a
   **Review tier**: `read` when it touches a human-read path (`.claude/review.md`, else gutix:sign-off's default list),
   `evidence` otherwise. A step only the user can do (an approval, a look or listen, a measurement on their machine)
   goes in its `Gate:` line.
+- **The fewest tasks that work.** Start from one task for the whole plan and split only for one of these reasons:
+  1. the parts really run **at the same time**: neither needs the other's result and they touch different files;
+  2. they live in different repos;
+  3. something must happen in between: a `Gate:`, or a phase that `Ships alone`;
+  4. it would not fit one worker (~150 turns; workers of 280 ran past 500k context). Then cut it into the fewest large
+     pieces, never one per file, layer or step.
+
+  **A chain in one repo is one task.** T-04 → T-05 → T-06 → T-07, each waiting for the one before, runs nothing in
+  parallel and pays four sessions, four worktrees, four CI waits and four merges. Its steps are sections of one task
+  file. Tests, docs and the version bump belong to the task that needs them, never to their own row.
+  **Check before showing the plan:** for each row that depends on another row of its repo, name the reason above that
+  keeps them apart and write it in the row's Note. No reason: join them.
 - Over ~8 tasks: write the shared conventions to `<plan>/conventions.md`, draft the task files with parallel agents
   (main model) by group, then check every row has a task file and every decision and contract lands in one.
 - Tasks that can run in the same wave and add a migration get their `V<n>` assigned in the task file: workers cut

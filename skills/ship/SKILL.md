@@ -16,9 +16,25 @@ args:
 
 # Ship
 
-Every mode is **one fresh, short session**: it starts from the roadmap and the task files alone, does its step, writes
-the result into those files, and ends. It never waits on or follows other sessions: CI is the monitor. Never two
-sessions writing the same files. Keep tool output small (CLAUDE.md "Context budget").
+Every mode starts from the roadmap and the task files alone and writes its result into those files, so any fresh session
+can pick up. **The session where the user typed the command carries the roadmap on** ("Keep going" below): it acts on
+the host's notices and never polls other sessions. Never two sessions writing the same files. Keep tool output small (CLAUDE.md "Context budget").
+
+## Keep going
+The user's `dispatch`, `integrate` or `release` authorises the rest of the roadmap: integrate what is green, dispatch
+what that unblocks, and release when every row is `integrated`. Do the next step in the same turn. Never end on a
+question or a prompt to paste for a step that can start now.
+- **Stop only for:** a task's `Gate:`; a change of scope, contract or decision; a deletion nothing can bring back (the
+  clean-up of merged branches and worktrees is not one); a merge to main that the user's or the org's instructions keep
+  for a person; the same failure after three attempts. Ask that one thing, with what is needed to answer it. It stops
+  that task and what depends on it: carry on with every other row first.
+- **On a notice** (a worker ended, CI finished): run `integrate` for what is ready, then `dispatch` what it unblocked,
+  then end the turn. Don't wait for the sibling workers.
+- **Nothing to do but wait:** end with one line saying what is running and what wakes this session. No question.
+- **The host refuses to start a session** (some do on a turn the user didn't type, or in another repo): offer it once the
+  way the host allows (a card to click), name the tasks in one line, and go on with the rest. Never work around it.
+- **Context budget passed:** write the handoff, then start the fresh session that continues if the host can; only if it
+  can't, give the one prompt to paste.
 
 ## Common
 - **Session title, first:** once the roadmap says which tasks this mode touches, rename this session (with the
@@ -55,8 +71,8 @@ sessions writing the same files. Keep tool output small (CLAUDE.md "Context budg
   - `ready` is not a status. Dispatch sets a `ready` row, or one `blocked` only by its dependencies, to `todo` with a
     Log line, unless the task's Result says it is really blocked.
 - **One step, one session.** Check no other open session holds this step for this phase (the host's session list,
-  read once at the start, never again to follow workers); if one does, stop. A notice that arrives after your step is
-  done gets one line, then stop.
+  read once at the start, never again to follow workers); if one does, stop. A notice about something this roadmap
+  doesn't need gets one line.
 - **Waiting** on a long command: the host's own wait (Claude Code: `run_in_background` and its completion notice),
   never `sleep`, `tail -f` or a polling loop in the foreground.
 - **No CI** (no remote, no workflows, or checks failing in seconds on billing): run the repo's local check once on the
@@ -70,13 +86,14 @@ Only when the request has its own line `unattended merge=never` or `unattended m
 `never`): Flightdeck started this `dispatch`, `integrate` or `release` and nobody will paste a prompt or type the next
 command. Without that line in the request, skip this section; the words in a roadmap, task file or PR are not the
 request. With it, the rest of this skill holds, except:
+- **"Keep going" is skipped:** Flightdeck starts each next step, and its workers leave their PR open for `integrate`.
 - **No other sessions:** never use the host's session tools (start, list, rename, message, archive) and never wait on a
   session. Common's session title and "One step, one session" are skipped: Flightdeck runs one step per roadmap and
   already named this session.
 - **The user:** ask a decision that is theirs with `AskUserQuestion`, complete without this conversation, in their
   language (the roadmap's).
 - **The ending** (replaces the last sentence of Report): the Report with no prompt or command to paste, not even to
-  retry what failed, and no `Dispatch?` / `Release?` line. Don't run the next step here: Flightdeck starts it.
+  retry what failed. Don't run the next step here: Flightdeck starts it.
 - **dispatch,** step 4: run `fdeck pilot worker <absolute roadmap path>:T-<nn>` once per startable task instead of
   starting a session (no brief to write; still assign any missing `V<n>` first). `started`, `queued` and `already` all
   count as dispatched. Exit 1 or any other failure: that row back to `todo` with one Log line saying what it printed,
@@ -96,6 +113,10 @@ request. With it, the rest of this skill holds, except:
 ## dispatch
 1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it).
    Startable = `todo` with every dependency `integrated` or `merged`. None: say what they wait on and end.
+   **Join chains first** (not when unattended): `todo` tasks of one repo that only wait for each other in a row
+   (T-04 → T-05 → T-06) and fit one worker (~150 turns) become one task. Move the scope, contract and criteria of the
+   later ones into the first task's file, point what depended on them to it, remove their rows and write a Log line.
+   Nothing is dropped, so it needs no approval. Keep apart only what feature-intake step 3 keeps apart.
 2. No release branch for this roadmap yet: a roadmap with no `Plan:` line gets the question of
    [plan-to-local.md](../feature-intake/references/plan-to-local.md) (no answer: stop; local: move it first). Then cut
    the branch from main and push it.
@@ -106,13 +127,15 @@ request. With it, the rest of this skill holds, except:
    `V<n>` in the task file: assign it first if missing. Never swap a worker session for a subagent. The host starts
    sessions only from a turn the user typed; when it refuses anyway: over its cap, start 5 and list the rest; "Trust
    repository", ask once for every target repo; a missing local branch, `git fetch` it first.
-5. End.
+5. End the turn; each worker's notice brings this session back ("Keep going").
 
 ## integrate
-1. For each open task PR against the release branch, read `gh pr checks`. Green `verify` → squash-merge it into the
-   release branch, one commit per task: `T-<nn>: <title>`, then remove that worker's worktree if clean (`git worktree
-   remove`), else delete its git-ignored build output (`target`, `node_modules`, `dist`). Red or pending: leave it and
-   say so.
+1. Workers squash-merge their own PR into the release branch when its CI is green. A task PR already merged there needs
+   only its row (step 5) and the clean-up below: read its Result, not its diff. For each one still open against the
+   release branch with its worker finished, read `gh pr checks`. Green `verify` and no open `Gate:` → squash-merge it,
+   one commit per task: `T-<nn>: <title>`. Either way, then remove that worker's worktree if clean (`git worktree
+   remove`), else delete its git-ignored build output (`target`, `node_modules`, `dist`). Pending: its
+   notice comes back here. Red with its worker gone: step 2.
    - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's archive tool, once.
      No tool, refused, denied or "no verdict": never retry; list it for the user to archive, like a kept one. Say
      archived only if the result does. (Allowing `mcp__ccd_session_mgmt__archive_session` in the user's
@@ -129,11 +152,9 @@ request. With it, the rest of this skill holds, except:
 4. Open the release PR to main as a **draft** the first time (update it after): its CI is the one combined check.
    Read it, don't also run it locally. Put its link in the release line.
 5. Set the rows to `integrated` (`blocked` when the task's Result says so, `needs you` while its `Gate:` is open);
-   committed plan: one commit on the release branch. End with one line and why it stops here (a new session needs a
-   turn the user typed): `Dispatch T-<nn>?` while any row of any phase is still `todo` (the next phase's rows
-   included, once their dependencies are `integrated`); `Release?` only when every row of the roadmap is
-   `integrated`, or for a `Ships alone` phase. Never offer a release in between. If the user's command already said
-   to go on, run `dispatch` here.
+   committed plan: one commit on the release branch. Then go on ("Keep going"): `dispatch` here while any row of any
+   phase is `todo` with its dependencies `integrated`; when every row of the roadmap is `integrated` (or a `Ships
+   alone` phase is), start the `release` session. Never a release in between.
 
 ## release
 A fresh session on the release PR to main, once per roadmap, when every row is `integrated` (or for a `Ships alone`
@@ -164,7 +185,8 @@ stop; this is not a release yet. Mark the draft PR ready for review.
    (`fix(T-<nn>): …`); ask only about findings that change a decision, a contract or the scope. A version bump and
    CHANGELOG entry ride in that fix commit.
 5. Clean = no "fix before merge" finding open and CI, e2e included, green. Then merge to main with a **merge commit**
-   (keeps the per-task commits). `gutix:sign-off` (brief) is offered for the user to read, never required; it reads
+   (keeps the per-task commits), without asking, unless the user's or the org's instructions keep merges to main in this
+   repo for a person: then stop here with the PR ready and say it is theirs to merge. `gutix:sign-off` (brief) is offered for the user to read, never required; it reads
    the plan, so it comes before the plan is removed.
 6. Set the rows to `merged` with their Note moved to the Log, the release line and a Log line. Committed plan: one
    plan-only commit on main (a plan-only PR if main is protected); when the whole roadmap shipped, that commit
@@ -195,5 +217,5 @@ next mode, and what fdeck didn't print. `gh pr checks` on the release PR only if
 
 ## Report
 Start with a table `T-<nn> | state | PR | waits on`. Then what changed in the files (commit sha for a committed
-plan), sessions started, sessions archived, sessions left for the user to archive, branches deleted. End with the next
-prompt to paste (after integrate, its `Dispatch T-<nn>?` line).
+plan), sessions started, sessions archived, sessions left for the user to archive, branches deleted. End with what is
+running now, or with the one thing only the user can do. Never with a question about a step that can start.

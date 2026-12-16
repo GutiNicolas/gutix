@@ -35,6 +35,8 @@ Plan: local · <absolute path of this folder>
      todo: not started, even while it waits for another task ("Depends on" says that). blocked: the work stopped and
      someone has to act. There is no "ready" status.
      The roadmap ships once, when every row is integrated: one release line for all phases, keep it a comment.
+     Fewest rows that work: a chain of tasks in one repo is one task; a row that depends on another row of its repo
+     says in Note why they are apart.
      Phases are the order of the work. A phase that must reach main before the next one gets a line under its title:
      `Ships alone: <reason>`. -->
 <!-- Release PR: release/<slug> → main, — · last reviewed: — · last signed off: — · open: — -->

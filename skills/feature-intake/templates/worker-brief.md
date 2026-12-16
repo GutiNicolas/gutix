@@ -17,6 +17,13 @@ Implement `<absolute path of the plan folder>/tasks/T-<nn>.md` in <repo>, starti
   description. No review session follows per task: the release PR is reviewed once. If you do review your PR
   (gutix:pr-review), record it in the task's Result as `Reviewed: <sha> (<date>, <n> findings)`, so the release
   review skips it. Keep tool output small (CLAUDE.md "Context budget").
+- **Merge your own PR** into <base branch> when its CI is green, without asking: `gh pr checks <pr> --watch --fail-fast`
+  in the background, then, after checking that the PR's base is the `release/` branch, `gh pr merge <pr> --squash
+  --match-head-commit <sha>` with the title `T-<nn>: <title>`. Red: fix it, up to three times. A conflict: merge the
+  base into your branch, resolve it and let CI run again; if it needs a decision, stop and say so. No CI in the repo:
+  the repo's local check, once, is the CI. Leave the PR open when the task has an open `Gate:`, when a criterion failed,
+  or when a Result decision changes a contract or another task. Never merge into main. (Flightdeck's unattended
+  workers skip this line: `integrate` merges for them.)
 - If the spec is wrong or blocked, stop: write the problem under "Result" (in a draft PR if there is code), and end.
   Don't improvise a different design.
 - A command running in the background (render, gate, e2e) is part of this task: keep working on what doesn't depend
@@ -25,4 +32,5 @@ Implement `<absolute path of the plan folder>/tasks/T-<nn>.md` in <repo>, starti
   early). Don't report done or end the session before the notice.
 - Batch independent reads and commands in one message; read by line range. Edit only inside your worktree.
 - This task only. If it needs more than ~150 turns it is too big: stop, write what is done and what is left under
-  "Result", open a draft PR, and end so the plan can split it. When the PR is open, end the session.
+  "Result", open a draft PR, and end so the plan can split it. Once the PR is merged (or left open for a reason
+  above), end with one line: merged or not, and why. No question.

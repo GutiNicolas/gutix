@@ -103,7 +103,7 @@ that repo's main checkout.
   1. the parts really run **at the same time**: neither needs the other's result and they touch different files;
   2. they live in different repos;
   3. something must happen in between: a `Gate:`, or a phase that `Ships alone`;
-  4. it would not fit one worker (~150 turns; workers of 280 ran past 500k context). Then cut it into the fewest large
+  4. it would not fit one worker (~150 turns, so its context stays within budget). Then cut it into the fewest large
      pieces, never one per file, layer or step.
 
   **A chain in one repo is one task.** T-04 → T-05 → T-06 → T-07, each waiting for the one before, runs nothing in
@@ -112,7 +112,7 @@ that repo's main checkout.
   **Check before showing the plan:** for each row that depends on another row of its repo, name the reason above that
   keeps them apart and write it in the row's Note. No reason: join them.
 - Over ~8 tasks: write the shared conventions to `<plan>/conventions.md`, draft the task files with parallel agents
-  (main model) by group, then check every row has a task file and every decision and contract lands in one.
+  (Opus) by group, then check every row has a task file and every decision and contract lands in one.
 - Tasks that can run in the same wave and add a migration get their `V<n>` assigned in the task file: workers cut
   from the same main all pick the same "next free" number.
 - Iterate on the files: when the user edits or comments, read the change and answer it; don't restate the plan.
@@ -123,10 +123,11 @@ that repo's main checkout.
   `committed` plan goes onto main first (a docs-only PR the user merges): new sessions start from the base branch,
   so a plan only on a side branch is invisible to them.
 
-## 4. Build: `gutix:ship`, in fresh sessions
-Everything after the plan runs through `gutix:ship`, one fresh short session per step: `dispatch` (workers, one per
-ready task), `integrate` (task PRs into the release branch), `release` (review, e2e, merge, clean-up), `handoff` and
-`status`. Small or tightly coupled work (the five-line-plan case above) stays in one session and skips the files.
+## 4. Build: `gutix:ship`
+Everything after the plan runs through `gutix:ship`, outside this session. The one where the user types `dispatch`,
+`integrate` or `release` carries the roadmap on; each task gets its own worker session, and the release a fresh one.
+`handoff` and `status` say where it stands. Small or tightly coupled work (the five-line-plan case above) stays in one
+session and skips the files.
 
 ## Refinement mode (`mode=refinement`)
 An epic in, one approved refinement doc and its tracker stories out, for the team in the org profile. This replaces

@@ -2,6 +2,7 @@
 name: pr-review
 description: "Review your PR, branch or diff for real bugs (security always, plus correctness, data, contracts, tests): one reviewer or a panel of up to 4, verified and ranked, fixed test-first; skips reviewed commits. A teammate's PR → gutix:peer-review."
 user-invocable: true
+argument-hint: "[PR|branch] [review|fix]"
 args:
   - name: target
     description: PR URL/number or branch (defaults to the current branch against its base)
@@ -14,7 +15,8 @@ args:
 # PR review
 
 Goal: find the bugs that would hurt production (security holes, data loss, outages, wrong results) before merge, with
-few false positives. Style, naming and formatting are out of scope: linters own them.
+few false positives. Style, naming and formatting are out of scope: linters own them. No target named: the current
+branch against its base.
 
 ## 1. Already reviewed? Then read the context
 - **Look for a review record first**, before reading any diff. The head: `gh pr view <pr> --json headRefOid,body`
@@ -65,10 +67,10 @@ diff (paths, symbols, kinds of change), plus "Always" and "Intent". Write down w
 reviewer gets those sections only, never the whole catalog. The repo's invariants are not filtered: every reviewer
 gets all of them (they are few, and most can be broken from any file).
 
-**One reviewer by default.** This is the default being tried (tune one reviewer before stacking more); whether the
-panel finds more for its cost is not measured yet.
+**One reviewer by default.**
 | PR | Shape |
 | --- | --- |
+| Up to ~300 changed lines, no panel area below, and this session did not write the change | Review it yourself with the sections that fired, no subagent |
 | Default, up to ~5,000 changed lines | One reviewer with the sections that fired |
 | Touches auth/sessions, authorization/tenancy, payments or migrations | A panel: one reviewer per fired risk area (up to 3) + one "intent and tests" reviewer |
 | Over ~5,000 changed lines without those | Split by area, up to 4, without the extra "intent and tests" reviewer (the area reviewers keep the Intent section) |
@@ -97,10 +99,12 @@ Fixed part (copy it):
 - Verify every finding by reading the code path end to end; a focused test run is allowed. Discard what you cannot
   substantiate. No style nits.
 - Mark findings the PR did not introduce as **pre-existing** (still report them if the PR makes them matter).
-- Write the full report (max ~700 words) to `<worktree>/.review/<head sha>/<area>.md`: findings most severe first,
+- Write the full report to `<worktree>/.review/<head sha>/<area>.md`: findings most severe first,
   each with severity and certainty (rubric below), file:line, what is wrong, a concrete failure scenario
-  (inputs -> wrong outcome), the fix. Then "checked and fine" and the list of files you did not get to.
-- Reply with **≤150 words only**: counts by severity, a one-line title + file:line per critical/high, and the path.
+  (inputs -> wrong outcome), the fix. Keep each finding tight, and never leave one out to shorten the report.
+  Then "checked and fine" and the list of files you did not get to.
+- Reply with only the counts by severity, a one-line title + file:line per critical/high, and the path: the report
+  holds the rest.
 
 Before launching, keep the reports out of git: add `.review/` to `$(git rev-parse --git-path info/exclude)` if
 it is not there.

@@ -13,7 +13,7 @@ import { normalizeRemote, prefixMatches, remoteOf } from '../skills/design-doc/s
 const CLAUDE_ONLY = ['ship'];
 const TEXT_EXT = new Set(['.md', '.mdc', '.mjs', '.js', '.cjs', '.sh', '.json', '.html', '.css', '.txt', '.yml', '.yaml']);
 const MANIFEST = '.gutix-cursor.json';
-const DROP_KEYS = new Set(['args', 'user-invocable']);
+const DROP_KEYS = new Set(['args', 'argument-hint', 'user-invocable']);
 
 const home = () => process.env.HOME || os.homedir();
 const exists = (p) => fs.existsSync(p);

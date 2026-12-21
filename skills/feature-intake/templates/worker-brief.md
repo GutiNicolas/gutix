@@ -13,7 +13,7 @@ Implement `<absolute path of the plan folder>/tasks/T-<nn>.md` in <repo>, starti
 - Fill every Result heading; write "none" only when it is true. A default you picked, a cut, or a requirement you
   reinterpreted because two clashed is a decision: list it. "Where to look" names what a human must read, not
   everything you changed.
-- Open the PR against <base branch> (the phase's `release/` branch, never main) with the criteria results in the
+- Open the PR against <base branch> (the roadmap's `release/` branch, never main) with the criteria results in the
   description. No review session follows per task: the release PR is reviewed once. If you do review your PR
   (gutix:pr-review), record it in the task's Result as `Reviewed: <sha> (<date>, <n> findings)`, so the release
   review skips it. Keep tool output small (CLAUDE.md "Context budget").

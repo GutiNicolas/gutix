@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.27.0
+
+Skills reviewed for Claude Opus 5.6 and Sonnet 5.6, which follow instructions more literally.
+- **pr-review:** a diff of up to ~300 lines with no panel area, in a session that didn't write it, is reviewed by the
+  session itself, without a subagent. Reviewer reports have no word cap, here and in peer-review: a finding is never
+  dropped to fit.
+- **Defaults reach the model.** Those of `ship`, `pr-review` and `sign-off` lived only in `args`, which Claude Code doesn't
+  document; they are now in the body, and `argument-hint` shows the modes in the `/` menu. The Cursor copy drops it.
+- **ship is shorter:** "Unattended" moves to `references/unattended.md`, read only when the request has its line, so less
+  of the skill is lost when a session compacts.
+- "The main model" is now "Opus" where a release or a plan needs it, whatever the session's default model is.
+- feature-intake and the worker brief describe the current flow (one session carries the roadmap on, one release branch
+  per roadmap), and incident history is gone from the rules.
+- After updating, run `claude plugin update gutix@gutix` and restart Claude Code.
+
 ## 0.26.0
 
 - **ship keeps going.** The user's `dispatch`, `integrate` or `release` authorises the rest of the roadmap: it

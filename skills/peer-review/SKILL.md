@@ -24,7 +24,8 @@ and be sure of it. Never edit, commit or push to their branch. Your own code goe
 - A finding you can't confirm by reading the code path in a few minutes becomes a question or is dropped. Don't chase it.
 - At most ~10 comments, ranked; the rest are named as "left out", one line each.
 - Reports and drafts live in the session scratchpad (`<scratch>/peer-review/<repo>-<n>/`), never in the worktree.
-  Reviewers reply in ≤150 words; open a report only for the finding you are checking.
+  Reviewers reply with only the counts, one line per finding and the path; open a report only for the finding you are
+  checking.
 
 ## 1. Context
 - **Already reviewed?** `me=$(gh api user --jq .login)`; your last review's sha:

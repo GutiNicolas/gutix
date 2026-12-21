@@ -2,6 +2,7 @@
 name: sign-off
 description: "Catch up on a release or PR, before a merge or after time away (\"where was I\", \"what changed since\"): expected vs built, the agents' decisions, the hunks to read, what the checks don't prove. Brief by default; a graded quiz (mode=gate) only on request."
 user-invocable: true
+argument-hint: "[PR|branch] [since=<sha>] [brief|gate]"
 args:
   - name: target
     description: PR URL/number or branch (defaults to the current branch against its base)
@@ -23,6 +24,8 @@ report.
 Write the page, the quiz and the grading in the user's language, the one they write in; code and `file:line` stay as is.
 
 ## 0. Inputs, cheapest first
+- **Defaults:** target, the current branch against its base; `since`, the release line's last signed-off sha, else its
+  last reviewed sha, else the merge base.
 - **Roadmap:** the `docs/features/*/ROADMAP.md` (or the repo's plan folder; a local plan is git-excluded, so look in
   the main checkout, not the branch) whose phase line or release line names the target's head branch or PR. The
   default branch itself has no roadmap. Read its Hypothesis, Definition of done and

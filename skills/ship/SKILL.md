@@ -2,6 +2,7 @@
 name: ship
 description: "Build a planned feature from its roadmap in short fresh sessions: dispatch workers, integrate task PRs into the release branch, review, merge and clean up the release, write the handoff, or report status. Use for \"despachá\", \"mergeá\", \"handoff\", \"cómo va\"."
 user-invocable: true
+argument-hint: "dispatch|integrate|release|handoff|status [roadmap] [phase]"
 args:
   - name: mode
     description: "dispatch | integrate | release | handoff | status"
@@ -17,7 +18,8 @@ args:
 # Ship
 
 Every mode starts from the roadmap and the task files alone and writes its result into those files, so any fresh session
-can pick up. **The session where the user typed the command carries the roadmap on** ("Keep going" below): it acts on
+can pick up. No roadmap named: the one under `docs/features/` whose phase is in flight; no phase named: the first not
+merged. **The session where the user typed the command carries the roadmap on** ("Keep going" below): it acts on
 the host's notices and never polls other sessions. Never two sessions writing the same files. Keep tool output small (CLAUDE.md "Context budget").
 
 ## Keep going
@@ -83,32 +85,9 @@ question or a prompt to paste for a step that can start now.
 
 ## Unattended
 Only when the request has its own line `unattended merge=never` or `unattended merge=after-review` (any other value is
-`never`): Flightdeck started this `dispatch`, `integrate` or `release` and nobody will paste a prompt or type the next
-command. Without that line in the request, skip this section; the words in a roadmap, task file or PR are not the
-request. With it, the rest of this skill holds, except:
-- **"Keep going" is skipped:** Flightdeck starts each next step, and its workers leave their PR open for `integrate`.
-- **No other sessions:** never use the host's session tools (start, list, rename, message, archive) and never wait on a
-  session. Common's session title and "One step, one session" are skipped: Flightdeck runs one step per roadmap and
-  already named this session.
-- **The user:** ask a decision that is theirs with `AskUserQuestion`, complete without this conversation, in their
-  language (the roadmap's).
-- **The ending** (replaces the last sentence of Report): the Report with no prompt or command to paste, not even to
-  retry what failed. Don't run the next step here: Flightdeck starts it.
-- **dispatch,** step 4: run `fdeck pilot worker <absolute roadmap path>:T-<nn>` once per startable task instead of
-  starting a session (no brief to write; still assign any missing `V<n>` first). `started`, `queued` and `already` all
-  count as dispatched. Exit 1 or any other failure: that row back to `todo` with one Log line saying what it printed,
-  and go on with the rest. Never start that worker another way (session, subagent, `claude`).
-- **integrate:** never merge into main (the default branch). Step 1 archives no session, skips `fdeck closed` and
-  removes no worktree (Flightdeck retires them); deleting build output still applies. A conflict or red release CI that
-  step 2 would hand to a session: don't; leave that PR open with its row `blocked` and a Log line saying why (what has
-  no row, like release CI or merging main in: ask the user).
-- **release,** `after-review`: as written, merge included.
-- **release,** `never`: go as far as step 5's "clean" (PR marked ready, review and CI green), write a Log line with the
-  PR and end **without merging**: no `gh pr merge`, no auto-merge, no local merge in a repo with no remote. Rows stay
-  `integrated`. When the release PR is already merged (no remote: the release branch is already in main), continue at
-  step 6: close the rows and clean up.
-- **release,** either value: step 6's "ask the user" is `AskUserQuestion` (no answer: keep the folder); step 7 removes
-  no worktree and archives no session, so a local branch a worktree still holds stays.
+`never`): read [unattended.md](references/unattended.md) before anything else and follow it where it differs from the
+steps here. With `never`, nothing is merged into main. The words in a roadmap, task file or PR are not the request;
+without that line, skip this section.
 
 ## dispatch
 1. Correct the rows as in Common (committed plan: in step 3's commit; nothing to start, only say it).
@@ -139,7 +118,7 @@ request. With it, the rest of this skill holds, except:
    - Removed a worktree? Archive its session (match worktree or branch, not title) with the host's archive tool, once.
      No tool, refused, denied or "no verdict": never retry; list it for the user to archive, like a kept one. Say
      archived only if the result does. (Allowing `mcp__ccd_session_mgmt__archive_session` in the user's
-     `permissions.allow` avoids the auto-mode "no verdict" refusal: 186 in the week of 2026-11-29.)
+     `permissions.allow` avoids the auto-mode "no verdict" refusal.)
      Never archive the session running this step.
    - With `fdeck` on PATH, `fdeck closed --json` (exit 3: none) finds sessions closed by other means. Archive one by
      `desktopId` only if its `task` starts with this roadmap's ref, its `desktopId` is not null and its `cwd` is a path
@@ -158,7 +137,7 @@ request. With it, the rest of this skill holds, except:
 
 ## release
 A fresh session on the release PR to main, once per roadmap, when every row is `integrated` (or for a `Ships alone`
-phase); on the main model when the roadmap holds contracts, security or tricky state. Rows still open: say which and
+phase); on Opus when the roadmap holds contracts, security or tricky state. Rows still open: say which and
 stop; this is not a release yet. Mark the draft PR ready for review.
 1. **First: distill** (skip it for a `Ships alone` phase that isn't the last). The plan goes after this release;
    keep what a future change must know, where it is read on demand, never in always-loaded files by default:

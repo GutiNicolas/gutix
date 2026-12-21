@@ -9,7 +9,7 @@ here.
 - **Sessions are chats.** "A fresh session" is a new Agent chat; the user opens it. Skip the session title and
   Common's session-list check. Dispatch's step is the whole story: a worker's completion notice comes before its end
   (step 3 below acts on it).
-- **Models:** "Sonnet" means a fast model from Cursor's model list, "the main model" a stronger one; pick the closest
+- **Models:** "Sonnet" means a fast model from Cursor's model list, "Opus" a stronger one; pick the closest
   the user has enabled, and ask before using a stronger one.
 - **"Keep going"** applies inside the story, up to its PR; dispatch step 4 below says when to ask first.
 - **Repo rules:** besides `CLAUDE.md`, read the repo's `AGENTS.md` and `.cursor/rules/`.
